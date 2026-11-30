@@ -19,8 +19,8 @@ export default async function CountPage() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="text-xl font-bold">재고 실사</h1>
-        <p className="text-sm text-zinc-500">
+        <h1 className="page-title">재고 실사</h1>
+        <p className="page-desc">
           실제 남은 수량을 유효기간별로 입력하세요. 다 쓴 로트는 0을 입력하면 정리됩니다. 저장하면 안전재고 미만 품목이 발주안으로 만들어집니다.
         </p>
       </div>

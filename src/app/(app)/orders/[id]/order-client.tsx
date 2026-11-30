@@ -133,7 +133,7 @@ export function SentActions({ orderId, body }: { orderId: string; body?: string 
 
   return (
     <section className="card space-y-3">
-      <h2 className="font-semibold">보낸 메시지</h2>
+      <h2 className="card-title mb-0">보낸 메시지</h2>
       {body && <pre className="whitespace-pre-wrap rounded-md bg-zinc-50 p-3 text-sm">{body}</pre>}
       <Msg {...msg} />
       <div className="flex flex-wrap gap-2">
@@ -189,7 +189,7 @@ export function ReceiveForm({ orderId, lines }: { orderId: string; lines: OrderL
   return (
     <section className="card space-y-3">
       <div>
-        <h2 className="font-semibold">입고 처리</h2>
+        <h2 className="card-title mb-0">입고 처리</h2>
         <p className="text-sm text-zinc-500">물건을 받으면 실제 받은 수량과 유효기간을 입력하세요. 재고에 바로 반영됩니다.</p>
       </div>
       <div className="space-y-2">

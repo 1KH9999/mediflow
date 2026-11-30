@@ -1,9 +1,9 @@
 export const ORDER_STATUS: Record<string, { label: string; className: string }> = {
-  draft: { label: "승인 대기", className: "bg-amber-100 text-amber-800" },
-  sent: { label: "발송됨", className: "bg-blue-100 text-blue-800" },
-  confirmed: { label: "거래처 확인", className: "bg-indigo-100 text-indigo-800" },
-  received: { label: "입고 완료", className: "bg-emerald-100 text-emerald-800" },
-  cancelled: { label: "취소", className: "bg-gray-100 text-gray-600" },
+  draft: { label: "승인 대기", className: "badge bg-amber-100 text-amber-800" },
+  sent: { label: "발송됨", className: "badge bg-blue-50 text-blue-700 ring-1 ring-blue-200" },
+  confirmed: { label: "거래처 확인", className: "badge bg-violet-50 text-violet-700 ring-1 ring-violet-200" },
+  received: { label: "입고 완료", className: "badge bg-brand-100 text-brand-800" },
+  cancelled: { label: "취소", className: "badge bg-zinc-100 text-zinc-500" },
 };
 
 export function fmtDate(d: string | null | undefined) {

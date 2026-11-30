@@ -1,5 +1,8 @@
+import Link from "next/link";
+import { LogOut } from "lucide-react";
 import { getContext } from "@/lib/context";
 import { NavLinks } from "@/components/nav-links";
+import { Logo } from "@/components/logo";
 import { signOut } from "@/app/login/actions";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
@@ -12,22 +15,32 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-10 border-b border-zinc-200 bg-white">
-        <div className="mx-auto flex max-w-5xl flex-col gap-2 px-4 py-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-baseline gap-2">
-              <span className="text-lg font-bold">아이솔</span>
-              <span className="text-sm text-zinc-500">{clinic.name}</span>
+      <header className="sticky top-0 z-20 bg-brand-900 text-white shadow-[0_1px_0_rgba(0,0,0,0.08)]">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6">
+          <div className="flex items-center justify-between gap-3 pt-3 pb-1">
+            <div className="flex min-w-0 items-center gap-3">
+              <Link href="/" aria-label="대시보드로">
+                <Logo tone="light" size={30} />
+              </Link>
+              <span className="truncate rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-medium text-brand-100 ring-1 ring-white/10">
+                {clinic.name}
+              </span>
             </div>
-            <form action={signOut} className="flex items-center gap-2 text-sm text-zinc-500">
-              <span className="hidden sm:inline">{displayName || user.email}</span>
-              <button className="underline">로그아웃</button>
+            <form action={signOut} className="flex shrink-0 items-center gap-3 text-sm">
+              <span className="hidden text-brand-200 sm:inline">{displayName || user.email}</span>
+              <button
+                className="flex items-center gap-1 rounded-lg px-2 py-1 text-brand-200 transition hover:bg-white/10 hover:text-white"
+                title="로그아웃"
+              >
+                <LogOut className="h-4 w-4" />
+                <span className="hidden sm:inline">로그아웃</span>
+              </button>
             </form>
           </div>
           <NavLinks draftCount={count ?? 0} />
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-4 py-6">{children}</main>
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">{children}</main>
     </div>
   );
 }

@@ -23,7 +23,7 @@ export default async function SettingsPage() {
   const { clinic } = await getContext();
   return (
     <div className="space-y-6">
-      <h1 className="text-xl font-bold">설정</h1>
+      <h1 className="page-title">설정</h1>
       <form action={saveClinic} className="card grid gap-4 sm:grid-cols-2">
         <div>
           <label className="label">병원명 (주문 메시지에 표시)</label>

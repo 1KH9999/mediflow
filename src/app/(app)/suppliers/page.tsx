@@ -20,11 +20,11 @@ export default async function SuppliersPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-xl font-bold">거래처</h1>
-        <p className="text-sm text-zinc-500">발주 승인 시 이 번호로 카카오 알림톡이 발송됩니다.</p>
+        <h1 className="page-title">거래처</h1>
+        <p className="page-desc">발주 승인 시 이 번호로 카카오 알림톡이 발송됩니다.</p>
       </div>
       <section className="card">
-        <h2 className="mb-3 font-semibold">거래처 추가</h2>
+        <h2 className="card-title">거래처 추가</h2>
         <SupplierForm />
       </section>
       <section className="card">

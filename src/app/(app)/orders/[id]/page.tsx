@@ -35,12 +35,12 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
       </Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold">
+          <h1 className="page-title">
             {supplier.company} {supplier.rep_name && <span className="font-normal text-zinc-500">· {supplier.rep_name}</span>}
           </h1>
           <p className="text-sm text-zinc-500">{formatPhone(supplier.phone)}</p>
         </div>
-        <span className={`rounded px-2 py-1 text-sm ${status.className}`}>{status.label}</span>
+        <span className={`${status.className} px-3 py-1 text-sm`}>{status.label}</span>
       </div>
 
       <ol className="flex flex-wrap gap-x-6 gap-y-1 text-xs text-zinc-500">
@@ -92,7 +92,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
 
       {!!notes?.length && (
         <section className="card">
-          <h2 className="mb-2 font-semibold">발송 기록</h2>
+          <h2 className="card-title">발송 기록</h2>
           <ul className="space-y-2 text-sm">
             {notes.map((n) => (
               <li key={n.id} className="flex flex-wrap gap-2">

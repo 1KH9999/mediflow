@@ -29,8 +29,8 @@ export function ItemList({ items, suppliers }: { items: Item[]; suppliers: Suppl
       {filtered.length === 0 ? (
         <p className="text-sm text-zinc-400">품목이 없습니다.</p>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full">
+        <div className="-mx-5 overflow-x-auto px-5">
+          <table className="w-full min-w-[760px]">
             <thead>
               <tr>
                 <th className="th">품목</th>

@@ -19,10 +19,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         <div className="mx-auto max-w-6xl px-4 sm:px-6">
           <div className="flex items-center justify-between gap-3 pt-3 pb-1">
             <div className="flex min-w-0 items-center gap-3">
-              <Link href="/" aria-label="대시보드로">
+              <Link href="/" aria-label="대시보드로" className="shrink-0">
                 <Logo tone="light" size={30} />
               </Link>
-              <span className="truncate rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-medium text-brand-100 ring-1 ring-white/10">
+              <span className="min-w-0 truncate rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-medium text-brand-100 ring-1 ring-white/10">
                 {clinic.name}
               </span>
             </div>

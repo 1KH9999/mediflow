@@ -47,10 +47,10 @@ export function Logo({
   className?: string;
 }) {
   return (
-    <span className={`inline-flex items-center gap-2 ${className}`}>
+    <span className={`inline-flex shrink-0 items-center gap-2 ${className}`}>
       <LogoMark size={size} onDark={tone === "light"} />
       <span
-        className={`font-bold tracking-tight ${tone === "light" ? "text-white" : "text-brand-900"}`}
+        className={`font-bold tracking-tight whitespace-nowrap ${tone === "light" ? "text-white" : "text-brand-900"}`}
         style={{ fontSize: size * 0.62 }}
       >
         {BRAND.name}

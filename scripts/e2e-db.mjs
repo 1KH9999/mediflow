@@ -14,7 +14,7 @@ const ok = (r, label) => {
 
 async function newClinic(name) {
   const sb = mk();
-  const email = `e2e-${Date.now()}-${Math.random().toString(36).slice(2, 6)}@isol.test`;
+  const email = `e2e-${Date.now()}-${Math.random().toString(36).slice(2, 6)}@mediflow.test`;
   ok(await sb.auth.signUp({ email, password: "e2e-test-pass-1" }), "signUp");
   const clinicId = ok(
     await sb.rpc("create_clinic", { p_name: name, p_business_no: "", p_phone: "0212345678", p_display_name: "실장" }),

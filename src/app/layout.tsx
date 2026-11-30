@@ -1,9 +1,10 @@
 import type { Metadata, Viewport } from "next";
+import { BRAND } from "@/lib/brand";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: { default: "아이솔", template: "%s · 아이솔" },
-  description: "미용병원 의료기기 재고·발주 관리",
+  title: { default: BRAND.name, template: `%s · ${BRAND.name}` },
+  description: BRAND.tagline,
 };
 
 export const viewport: Viewport = {

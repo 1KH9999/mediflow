@@ -11,7 +11,7 @@ export default async function Dashboard() {
   const [{ data: items }, { data: lots }, { data: orders }, { data: lastCount }] = await Promise.all([
     supabase
       .from("item_stock")
-      .select("id, name, spec, unit, on_hand, on_order, safety_stock, supplier_id")
+      .select("id, name, spec, unit, usable, expired, on_order, safety_stock, supplier_id")
       .eq("clinic_id", clinic.id)
       .eq("active", true)
       .order("name"),
@@ -38,7 +38,8 @@ export default async function Dashboard() {
       .maybeSingle(),
   ]);
 
-  const low = (items ?? []).filter((i) => i.on_hand < i.safety_stock);
+  // 유효기간 지난 재고는 제외한 '사용 가능' 수량 기준
+  const low = (items ?? []).filter((i) => i.usable < i.safety_stock);
   const noSupplier = (items ?? []).filter((i) => !i.supplier_id);
 
   return (
@@ -78,7 +79,7 @@ export default async function Dashboard() {
               <thead>
                 <tr>
                   <th className="th">품목</th>
-                  <th className="th">현재</th>
+                  <th className="th">사용 가능</th>
                   <th className="th">안전재고</th>
                   <th className="th">발주 중</th>
                 </tr>
@@ -90,7 +91,10 @@ export default async function Dashboard() {
                       {i.name} <span className="text-zinc-400">{i.spec}</span>
                     </td>
                     <td className="td font-semibold text-red-600">
-                      {i.on_hand} {i.unit}
+                      {i.usable} {i.unit}
+                      {i.expired > 0 && (
+                        <div className="text-xs font-normal text-zinc-500">만료 {i.expired} 제외</div>
+                      )}
                     </td>
                     <td className="td">{i.safety_stock}</td>
                     <td className="td">{i.on_order > 0 ? `${i.on_order} ${i.unit}` : "-"}</td>

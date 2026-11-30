@@ -126,4 +126,28 @@ ok(await sb.rpc("save_stock_count", { p_clinic: clinicId, p_lines: [{ item_id: f
 assert.equal(ok(await sb.from("stock_lots").select("id").eq("id", fl[0].id), "gone").length, 0);
 console.log("✓ 수량 0 입력 시 로트 삭제");
 
+// 만료 재고는 사용 가능 재고에서 제외 → 발주안 생성
+{
+  const { sb: s2, clinicId: c2 } = await newClinic("만료테스트의원");
+  const sp = ok(await s2.from("suppliers").insert({ clinic_id: c2, company: "XX메디", phone: "01099998888" }).select().single(), "sp");
+  const it = ok(
+    await s2.from("items").insert({ clinic_id: c2, name: "필러B", unit: "시린지", safety_stock: 10, reorder_qty: 10, supplier_id: sp.id }).select().single(),
+    "it",
+  );
+  const n = ok(
+    await s2.rpc("save_stock_count", {
+      p_clinic: c2,
+      p_lines: [
+        { item_id: it.id, lot_id: null, expiry_date: "2020-01-01", quantity: 5 }, // 만료
+        { item_id: it.id, lot_id: null, expiry_date: "2099-01-01", quantity: 7 }, // 사용 가능
+      ],
+    }),
+    "cnt",
+  );
+  const st = ok(await s2.from("item_stock").select("on_hand, usable, expired").eq("id", it.id).single(), "st");
+  assert.deepEqual(st, { on_hand: 12, usable: 7, expired: 5 });
+  assert.equal(n, 1, "총 12개지만 사용 가능 7개 < 안전재고 10 → 발주안 생성");
+  console.log("✓ 만료 재고 제외: 총 12 / 사용 가능 7 / 만료 5 → 발주안 생성");
+}
+
 console.log("\n모든 검증 통과");

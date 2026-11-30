@@ -15,6 +15,8 @@ export type Item = {
   memo: string | null;
   active: boolean;
   on_hand: number;
+  usable: number;
+  expired: number;
   on_order: number;
   nearest_expiry: string | null;
 };

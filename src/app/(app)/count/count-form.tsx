@@ -65,7 +65,12 @@ export function CountForm({ items, today }: { items: CountItem[]; today: string 
     return n;
   }, [rows]);
 
-  const total = (itemId: string) => rows[itemId].reduce((s, r) => s + (Number(r.quantity) || 0), 0);
+  // 사용 가능 합계: 유효기간이 지난 행(expiry < 오늘)은 제외
+  const isExpired = (r: Row) => !!r.expiry_date && r.expiry_date < today;
+  const total = (itemId: string) =>
+    rows[itemId].reduce((s, r) => s + (isExpired(r) ? 0 : Number(r.quantity) || 0), 0);
+  const expiredTotal = (itemId: string) =>
+    rows[itemId].reduce((s, r) => s + (isExpired(r) ? Number(r.quantity) || 0 : 0), 0);
 
   function submit() {
     const lines: CountLine[] = [];
@@ -139,6 +144,7 @@ export function CountForm({ items, today }: { items: CountItem[]; today: string 
       )}
       {visible.map((item) => {
         const t = total(item.id);
+        const ex = expiredTotal(item.id);
         return (
           <div key={item.id} className="card space-y-2">
             <div className="flex items-baseline justify-between gap-2">
@@ -146,11 +152,12 @@ export function CountForm({ items, today }: { items: CountItem[]; today: string 
                 {item.name} <span className="text-sm font-normal text-zinc-400">{item.spec}</span>
               </div>
               <div className={`text-sm ${t < item.safety_stock ? "font-semibold text-red-600" : "text-zinc-500"}`}>
-                합계 {t} {item.unit} / 안전재고 {item.safety_stock}
+                사용 가능 {t} {item.unit} / 안전재고 {item.safety_stock}
+                {ex > 0 && <span className="ml-1 font-normal text-red-600">(만료 {ex})</span>}
               </div>
             </div>
             {rows[item.id].map((r) => {
-              const expired = r.expiry_date && r.expiry_date < today;
+              const expired = isExpired(r);
               return (
                 <div key={r.key} className="grid grid-cols-[1fr_1fr_5rem_auto] items-center gap-2">
                   <input

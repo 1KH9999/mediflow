@@ -34,7 +34,7 @@ export function ItemList({ items, suppliers }: { items: Item[]; suppliers: Suppl
             <thead>
               <tr>
                 <th className="th">품목</th>
-                <th className="th">현재고</th>
+                <th className="th">사용 가능</th>
                 <th className="th">안전재고</th>
                 <th className="th">발주수량</th>
                 <th className="th">거래처</th>
@@ -58,8 +58,9 @@ export function ItemList({ items, suppliers }: { items: Item[]; suppliers: Suppl
                       </div>
                       <div className="text-xs text-zinc-400">{i.manufacturer}</div>
                     </td>
-                    <td className={`td font-semibold ${i.on_hand < i.safety_stock ? "text-red-600" : ""}`}>
-                      {i.on_hand} {i.unit}
+                    <td className={`td font-semibold ${i.usable < i.safety_stock ? "text-red-600" : ""}`}>
+                      {i.usable} {i.unit}
+                      {i.expired > 0 && <div className="text-xs font-normal text-red-600">만료 {i.expired}</div>}
                       {i.on_order > 0 && <div className="text-xs font-normal text-blue-600">발주 중 {i.on_order}</div>}
                     </td>
                     <td className="td">{i.safety_stock}</td>

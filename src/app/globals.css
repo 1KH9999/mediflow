@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* ───────── 아이솔 디자인 토큰: 다크 그린 ───────── */
+/* ───────── 메디플로우 디자인 토큰: 다크 그린 ───────── */
 @theme {
   --color-brand-50: #eef6f1;
   --color-brand-100: #d6ebdf;

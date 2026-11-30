@@ -16,7 +16,7 @@ export default function OnboardingPage() {
           <label className="label" htmlFor="name">
             병원명 <span className="text-red-500">*</span>
           </label>
-          <input id="name" name="name" required className="input py-2.5" placeholder="예: 아이솔피부과의원" />
+          <input id="name" name="name" required className="input py-2.5" placeholder="예: 강남OO피부과의원" />
         </div>
         <div>
           <label className="label" htmlFor="business_no">

@@ -1,5 +1,6 @@
 import crypto from "node:crypto";
 import { formatPhone } from "@/lib/format";
+import { BRAND } from "@/lib/brand";
 
 /**
  * 카카오 알림톡 발송 (솔라피 API).
@@ -82,7 +83,7 @@ export function orderRequestMessage(v: {
     "#{확인링크}": v.link,
   };
   const body = [
-    `[아이솔] 주문 요청`,
+    `[${BRAND.name}] 주문 요청`,
     ``,
     `${v.clinicName}에서 아래 품목의 주문을 요청했습니다.`,
     ``,

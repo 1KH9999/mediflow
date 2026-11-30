@@ -1,4 +1,4 @@
-# 아이솔 (가칭)
+# 메디플로우
 
 미용병원용 의료기기 재고 관리 + 자동 발주 서비스 (MVP)
 
@@ -33,7 +33,7 @@ npm run dev             # http://localhost:3000
 - `.env.local`에는 로컬 DB 기본 키가 들어 있습니다. 운영 값은 `.env.example` 참고.
 - 로컬 DB 관리 화면(Supabase Studio): http://127.0.0.1:54323
 - 로컬에서는 가입 확인 메일 없이 바로 가입됩니다.
-- 로컬 데모 계정 (데모피부과의원, 로컬 DB 전용): `demo@isol.test` / `isol-demo-7Kq2`
+- 로컬 데모 계정 (데모피부과의원, 로컬 DB 전용): `demo@mediflow.test` / `mediflow-demo-d0df8b`
   - 이미 다른 계정으로 로그인된 브라우저에서는 http://127.0.0.1:3000 으로 열면 로그인이 섞이지 않습니다.
 - DB 초기화: `npx supabase db reset`
 

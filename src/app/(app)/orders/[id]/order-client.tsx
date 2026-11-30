@@ -46,7 +46,7 @@ export function DraftEditor({
           <thead>
             <tr>
               <th className="th">품목</th>
-              <th className="th w-32">발주 수량</th>
+              <th className="th w-44">발주 수량</th>
             </tr>
           </thead>
           <tbody>
@@ -56,16 +56,16 @@ export function DraftEditor({
                   {l.items.name} <span className="text-zinc-400">{l.items.spec}</span>
                 </td>
                 <td className="td">
-                  <div className="flex items-center gap-1">
+                  <div className="flex items-center gap-2">
                     <input
                       type="number"
                       min={0}
                       inputMode="numeric"
-                      className="input text-right"
+                      className="input w-20 text-right"
                       value={qty[l.id]}
                       onChange={(e) => setQty({ ...qty, [l.id]: e.target.value })}
                     />
-                    <span className="text-sm text-zinc-500">{l.items.unit}</span>
+                    <span className="whitespace-nowrap text-sm text-zinc-500">{l.items.unit}</span>
                   </div>
                 </td>
               </tr>

@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { SupplierForm, type Supplier } from "./supplier-form";
 import { setSupplierActive } from "./actions";
+import { formatPhone } from "@/lib/format";
 
 export function SupplierList({ suppliers, itemCounts }: { suppliers: Supplier[]; itemCounts: Record<string, number> }) {
   const [editing, setEditing] = useState<string | null>(null);
@@ -25,7 +26,7 @@ export function SupplierList({ suppliers, itemCounts }: { suppliers: Supplier[];
                 {!s.active && <span className="ml-2 rounded bg-zinc-100 px-1.5 text-xs">비활성</span>}
               </div>
               <div className="text-sm text-zinc-500">
-                {s.phone.replace(/^(\d{3})(\d{3,4})(\d{4})$/, "$1-$2-$3")} · 담당 품목 {itemCounts[s.id] ?? 0}개
+                {formatPhone(s.phone)} · 담당 품목 {itemCounts[s.id] ?? 0}개
                 {s.memo && ` · ${s.memo}`}
               </div>
             </div>

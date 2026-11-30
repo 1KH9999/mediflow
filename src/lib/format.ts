@@ -39,3 +39,13 @@ export function daysUntil(date: string) {
 export function normalizePhone(p: string) {
   return p.replace(/[^0-9]/g, "");
 }
+
+/** 숫자만 저장된 전화번호를 하이픈 형식으로 (02-555-0100, 010-1234-5678, 031-123-4567) */
+export function formatPhone(p: string | null | undefined) {
+  if (!p) return "";
+  const d = normalizePhone(p);
+  const m = d.startsWith("02")
+    ? d.match(/^(02)(\d{3,4})(\d{4})$/)
+    : d.match(/^(0\d{2})(\d{3,4})(\d{4})$/);
+  return m ? `${m[1]}-${m[2]}-${m[3]}` : p;
+}

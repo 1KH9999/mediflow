@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getContext } from "@/lib/context";
-import { ORDER_STATUS, fmtDateTime } from "@/lib/format";
+import { ORDER_STATUS, fmtDateTime, formatPhone } from "@/lib/format";
 import { isKakaoConfigured } from "@/lib/notify";
 import { DraftEditor, ReceiveForm, SentActions, type OrderLine } from "./order-client";
 
@@ -38,7 +38,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
           <h1 className="text-xl font-bold">
             {supplier.company} {supplier.rep_name && <span className="font-normal text-zinc-500">· {supplier.rep_name}</span>}
           </h1>
-          <p className="text-sm text-zinc-500">{supplier.phone.replace(/^(\d{3})(\d{3,4})(\d{4})$/, "$1-$2-$3")}</p>
+          <p className="text-sm text-zinc-500">{formatPhone(supplier.phone)}</p>
         </div>
         <span className={`rounded px-2 py-1 text-sm ${status.className}`}>{status.label}</span>
       </div>

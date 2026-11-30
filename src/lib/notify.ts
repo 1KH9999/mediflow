@@ -1,4 +1,5 @@
 import crypto from "node:crypto";
+import { formatPhone } from "@/lib/format";
 
 /**
  * 카카오 알림톡 발송 (솔라피 API).
@@ -73,9 +74,10 @@ export function orderRequestMessage(v: {
   itemsText: string;
   link: string;
 }) {
+  const phone = formatPhone(v.clinicPhone) || "-";
   const variables = {
     "#{병원명}": v.clinicName,
-    "#{병원연락처}": v.clinicPhone || "-",
+    "#{병원연락처}": phone,
     "#{품목목록}": v.itemsText,
     "#{확인링크}": v.link,
   };
@@ -86,7 +88,7 @@ export function orderRequestMessage(v: {
     ``,
     v.itemsText,
     ``,
-    `병원 연락처: ${v.clinicPhone || "-"}`,
+    `병원 연락처: ${phone}`,
     `주문 확인: ${v.link}`,
   ].join("\n");
   return { variables, body };

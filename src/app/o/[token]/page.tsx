@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { fmtDateTime } from "@/lib/format";
+import { fmtDateTime, formatPhone } from "@/lib/format";
 import { ConfirmButton } from "./confirm-button";
 
 type PublicOrder = {
@@ -26,7 +26,7 @@ export default async function SupplierOrderPage({ params }: { params: Promise<{ 
   const order = data as PublicOrder | null;
   if (!order) notFound();
 
-  const phone = order.clinic_phone?.replace(/^(\d{2,3})(\d{3,4})(\d{4})$/, "$1-$2-$3");
+  const phone = formatPhone(order.clinic_phone);
 
   return (
     <main className="mx-auto max-w-lg space-y-4 px-4 py-8">

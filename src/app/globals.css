@@ -1,26 +1,74 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* ───────── 아이솔 디자인 토큰: 다크 그린 ───────── */
+@theme {
+  --color-brand-50: #eef6f1;
+  --color-brand-100: #d6ebdf;
+  --color-brand-200: #afd6c1;
+  --color-brand-300: #7fba9b;
+  --color-brand-400: #4f9a76;
+  --color-brand-500: #2f7d5a;
+  --color-brand-600: #216548;
+  --color-brand-700: #1b513b;
+  --color-brand-800: #164231;
+  --color-brand-900: #113426;
+  --color-brand-950: #0a2119;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  /* 포인트(민트) – 강조 수치·활성 표시 */
+  --color-accent-300: #8fe3bd;
+  --color-accent-400: #5fd3a0;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-surface: #f4f7f5;
+
+  --font-sans: "Pretendard Variable", "Pretendard", -apple-system, "Apple SD Gothic Neo", "Malgun Gothic",
+    system-ui, sans-serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-surface);
+  color: var(--color-zinc-900);
+  font-family: var(--font-sans);
+  letter-spacing: -0.01em;
+}
+
+@layer components {
+  .input {
+    @apply w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm transition outline-none placeholder:text-zinc-400 focus:border-brand-600 focus:ring-2 focus:ring-brand-600/15 disabled:bg-zinc-50 disabled:text-zinc-500;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg bg-brand-800 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-brand-700 active:bg-brand-900 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 transition hover:border-brand-300 hover:bg-brand-50 hover:text-brand-800 disabled:opacity-50;
+  }
+  .btn-danger {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg border border-red-200 bg-white px-4 py-2 text-sm font-medium text-red-700 transition hover:bg-red-50;
+  }
+  .card {
+    @apply rounded-xl border border-zinc-200/80 bg-white p-5 shadow-[0_1px_2px_rgba(16,52,38,0.04)];
+  }
+  .card-title {
+    @apply mb-4 flex items-center gap-2 text-[15px] font-semibold text-zinc-900;
+  }
+  .label {
+    @apply mb-1.5 block text-xs font-medium text-zinc-600;
+  }
+  .th {
+    @apply border-b border-zinc-200 bg-zinc-50/60 px-3 py-2.5 text-left text-xs font-medium whitespace-nowrap text-zinc-500 first:rounded-l-md last:rounded-r-md;
+  }
+  .td {
+    @apply border-b border-zinc-100 px-3 py-3 text-sm;
+  }
+  .page-title {
+    @apply text-2xl font-bold tracking-tight text-zinc-900;
+  }
+  .page-desc {
+    @apply mt-1 text-sm text-zinc-500;
+  }
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap;
+  }
+  .link {
+    @apply font-medium text-brand-700 underline-offset-2 hover:underline;
+  }
 }

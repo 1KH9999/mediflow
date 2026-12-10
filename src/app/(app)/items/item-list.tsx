@@ -21,13 +21,13 @@ export function ItemList({ items, suppliers }: { items: Item[]; suppliers: Suppl
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-3">
         <input className="input max-w-xs" placeholder="품목 검색" value={q} onChange={(e) => setQ(e.target.value)} />
-        <label className="flex items-center gap-1 text-sm text-zinc-600">
+        <label className="flex items-center gap-1 text-sm text-brand-600">
           <input type="checkbox" checked={showInactive} onChange={(e) => setShowInactive(e.target.checked)} />
           사용 중지 품목 보기
         </label>
       </div>
       {filtered.length === 0 ? (
-        <p className="text-sm text-zinc-400">품목이 없습니다.</p>
+        <p className="text-sm text-brand-500">품목이 없습니다.</p>
       ) : (
         <div className="-mx-5 overflow-x-auto px-5">
           <table className="w-full min-w-[760px]">
@@ -46,7 +46,7 @@ export function ItemList({ items, suppliers }: { items: Item[]; suppliers: Suppl
               {filtered.map((i) =>
                 editing === i.id ? (
                   <tr key={i.id}>
-                    <td colSpan={7} className="td bg-zinc-50">
+                    <td colSpan={7} className="td bg-brand-50">
                       <ItemForm item={i} suppliers={suppliers} onDone={() => setEditing(null)} />
                     </td>
                   </tr>
@@ -54,9 +54,9 @@ export function ItemList({ items, suppliers }: { items: Item[]; suppliers: Suppl
                   <tr key={i.id} className={i.active ? "" : "opacity-50"}>
                     <td className="td">
                       <div className="font-medium">
-                        {i.name} <span className="font-normal text-zinc-400">{i.spec}</span>
+                        {i.name} <span className="font-normal text-brand-500">{i.spec}</span>
                       </div>
-                      <div className="text-xs text-zinc-400">{i.manufacturer}</div>
+                      <div className="text-xs text-brand-500">{i.manufacturer}</div>
                     </td>
                     <td className={`td font-semibold ${i.usable < i.safety_stock ? "text-red-600" : ""}`}>
                       {i.usable} {i.unit}
@@ -66,7 +66,7 @@ export function ItemList({ items, suppliers }: { items: Item[]; suppliers: Suppl
                     <td className="td">{i.safety_stock}</td>
                     <td className="td">{i.reorder_qty}</td>
                     <td className="td">
-                      {i.supplier_id ? supplierName.get(i.supplier_id) : <span className="text-amber-600">미지정</span>}
+                      {i.supplier_id ? supplierName.get(i.supplier_id) : <span className="text-low-700">미지정</span>}
                     </td>
                     <td className="td">{i.nearest_expiry ?? "-"}</td>
                     <td className="td whitespace-nowrap text-right">
@@ -74,7 +74,7 @@ export function ItemList({ items, suppliers }: { items: Item[]; suppliers: Suppl
                         수정
                       </button>{" "}
                       <button
-                        className="ml-2 text-sm text-zinc-500 underline"
+                        className="ml-2 text-sm text-brand-500 underline"
                         disabled={pending}
                         onClick={() => start(() => setItemActive(i.id, !i.active))}
                       >

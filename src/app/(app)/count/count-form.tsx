@@ -113,7 +113,7 @@ export function CountForm({ items, today }: { items: CountItem[]; today: string 
         <p className="text-lg font-semibold">실사가 저장되었습니다.</p>
         {result.drafted > 0 ? (
           <>
-            <p className="text-sm text-zinc-600">
+            <p className="text-sm text-brand-600">
               안전재고 미만 품목 <b>{result.drafted}개</b>가 발주안에 추가되었습니다. 확인 후 승인하면 거래처로 카톡이 발송됩니다.
             </p>
             <Link href="/orders" className="btn">
@@ -121,7 +121,7 @@ export function CountForm({ items, today }: { items: CountItem[]; today: string 
             </Link>
           </>
         ) : (
-          <p className="text-sm text-zinc-600">새로 발주가 필요한 품목은 없습니다.</p>
+          <p className="text-sm text-brand-600">새로 발주가 필요한 품목은 없습니다.</p>
         )}
         <div>
           <Link href="/" className="text-sm underline">
@@ -138,7 +138,7 @@ export function CountForm({ items, today }: { items: CountItem[]; today: string 
     <div className="space-y-4 pb-24">
       <input className="input" placeholder="품목 검색" value={q} onChange={(e) => setQ(e.target.value)} />
       {items.length === 0 && (
-        <p className="card text-sm text-zinc-500">
+        <p className="card text-sm text-brand-500">
           등록된 품목이 없습니다. <Link href="/items" className="underline">품목을 먼저 등록</Link>해 주세요.
         </p>
       )}
@@ -149,9 +149,9 @@ export function CountForm({ items, today }: { items: CountItem[]; today: string 
           <div key={item.id} className="card space-y-2">
             <div className="flex items-baseline justify-between gap-2">
               <div className="font-medium">
-                {item.name} <span className="text-sm font-normal text-zinc-400">{item.spec}</span>
+                {item.name} <span className="text-sm font-normal text-brand-500">{item.spec}</span>
               </div>
-              <div className={`text-sm ${t < item.safety_stock ? "font-semibold text-red-600" : "text-zinc-500"}`}>
+              <div className={`text-sm ${t < item.safety_stock ? "font-semibold text-red-600" : "text-brand-500"}`}>
                 사용 가능 {t} {item.unit} / 안전재고 {item.safety_stock}
                 {ex > 0 && <span className="ml-1 font-normal text-red-600">(만료 {ex})</span>}
               </div>
@@ -189,7 +189,7 @@ export function CountForm({ items, today }: { items: CountItem[]; today: string 
                   ) : (
                     <button
                       type="button"
-                      className="w-6 text-zinc-400 hover:text-red-600"
+                      className="w-6 text-brand-500 hover:text-red-600"
                       onClick={() => removeRow(item.id, r.key)}
                       aria-label="행 삭제"
                     >
@@ -199,14 +199,14 @@ export function CountForm({ items, today }: { items: CountItem[]; today: string 
                 </div>
               );
             })}
-            <button type="button" className="text-sm text-zinc-600 underline" onClick={() => addRow(item.id)}>
+            <button type="button" className="text-sm text-brand-600 underline" onClick={() => addRow(item.id)}>
               + 다른 유효기간 추가
             </button>
           </div>
         );
       })}
 
-      <div className="fixed inset-x-0 bottom-0 border-t border-zinc-200 bg-white">
+      <div className="fixed inset-x-0 bottom-0 border-t border-brand-200 bg-white">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-3 px-4 py-3">
           <input className="input flex-1" placeholder="메모 (선택)" value={note} onChange={(e) => setNote(e.target.value)} />
           <button className="btn" disabled={pending} onClick={submit}>

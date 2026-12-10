@@ -15,32 +15,26 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="min-h-screen">
-      <header className="sticky top-0 z-20 bg-brand-900 text-white shadow-[0_1px_0_rgba(0,0,0,0.08)]">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6">
-          <div className="flex items-center justify-between gap-3 pt-3 pb-1">
-            <div className="flex min-w-0 items-center gap-3">
-              <Link href="/" aria-label="대시보드로" className="shrink-0">
-                <Logo tone="light" size={30} />
-              </Link>
-              <span className="min-w-0 truncate rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-medium text-brand-100 ring-1 ring-white/10">
-                {clinic.name}
-              </span>
-            </div>
-            <form action={signOut} className="flex shrink-0 items-center gap-3 text-sm">
-              <span className="hidden text-brand-200 sm:inline">{displayName || user.email}</span>
-              <button
-                className="flex items-center gap-1 rounded-lg px-2 py-1 text-brand-200 transition hover:bg-white/10 hover:text-white"
-                title="로그아웃"
-              >
-                <LogOut className="h-4 w-4" />
-                <span className="hidden sm:inline">로그아웃</span>
-              </button>
-            </form>
-          </div>
+      <header className="sticky top-0 z-20 border-b border-rule bg-white">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-5 gap-y-1 px-4 py-2 sm:px-6">
+          <Link href="/" aria-label="대시보드로" className="shrink-0 py-1.5">
+            <Logo size={28} />
+          </Link>
+          <span className="min-w-0 truncate text-sm text-brand-600">{clinic.name}</span>
+          <form action={signOut} className="ml-auto flex shrink-0 items-center gap-2 text-sm lg:order-last lg:ml-0">
+            <span className="hidden text-brand-500 sm:inline">{displayName || user.email}</span>
+            <button
+              className="flex min-h-10 items-center gap-1 rounded-lg px-2 text-brand-600 transition hover:bg-brand-100 hover:text-brand-900"
+              aria-label="로그아웃"
+            >
+              <LogOut className="h-4 w-4" />
+              <span className="hidden sm:inline">로그아웃</span>
+            </button>
+          </form>
           <NavLinks draftCount={count ?? 0} />
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">{children}</main>
+      <main className="mx-auto max-w-6xl px-4 pt-10 pb-16 sm:px-6">{children}</main>
     </div>
   );
 }

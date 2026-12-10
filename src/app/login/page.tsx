@@ -14,7 +14,7 @@ export default function LoginPage() {
   return (
     <AuthShell>
       <h1 className="text-2xl font-bold tracking-tight">{mode === "in" ? "로그인" : "병원 계정 만들기"}</h1>
-      <p className="mt-1 mb-6 text-sm text-zinc-500">
+      <p className="mt-1 mb-6 text-sm text-brand-500">
         {mode === "in" ? "병원 계정으로 로그인하세요." : "병원당 하나의 계정으로 시작합니다."}
       </p>
       <form action={mode === "in" ? inAction : upAction} className="space-y-4">
@@ -45,7 +45,7 @@ export default function LoginPage() {
           {mode === "in" ? "로그인" : "가입하기"}
         </button>
       </form>
-      <p className="mt-6 text-center text-sm text-zinc-500">
+      <p className="mt-6 text-center text-sm text-brand-500">
         {mode === "in" ? "처음이신가요? " : "이미 계정이 있나요? "}
         <button type="button" className="link" onClick={() => setMode(mode === "in" ? "up" : "in")}>
           {mode === "in" ? "병원 계정 만들기" : "로그인"}

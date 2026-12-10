@@ -50,7 +50,7 @@ export default async function SettingsPage() {
         {isKakaoConfigured() ? (
           <p className="text-emerald-700">연결됨 — 발주 승인 시 거래처로 알림톡이 발송됩니다.</p>
         ) : (
-          <p className="text-amber-700">
+          <p className="text-low-700">
             설정 전 — 발주 승인 시 메시지가 기록만 되고 실제 발송되지 않습니다. 메시지를 복사해 직접 보낼 수 있습니다.
           </p>
         )}

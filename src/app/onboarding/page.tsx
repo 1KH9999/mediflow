@@ -10,7 +10,7 @@ export default function OnboardingPage() {
     <AuthShell>
       <p className="mb-1 text-xs font-semibold text-brand-600">마지막 단계</p>
       <h1 className="text-2xl font-bold tracking-tight">병원 정보 등록</h1>
-      <p className="mt-1 mb-6 text-sm text-zinc-500">주문 메시지에 병원명과 연락처가 함께 전달됩니다.</p>
+      <p className="mt-1 mb-6 text-sm text-brand-500">주문 메시지에 병원명과 연락처가 함께 전달됩니다.</p>
       <form action={action} className="space-y-4">
         <div>
           <label className="label" htmlFor="name">

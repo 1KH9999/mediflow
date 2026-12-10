@@ -53,7 +53,7 @@ export function DraftEditor({
             {lines.map((l) => (
               <tr key={l.id}>
                 <td className="td">
-                  {l.items.name} <span className="text-zinc-400">{l.items.spec}</span>
+                  {l.items.name} <span className="text-brand-500">{l.items.spec}</span>
                 </td>
                 <td className="td">
                   <div className="flex items-center gap-2">
@@ -65,21 +65,21 @@ export function DraftEditor({
                       value={qty[l.id]}
                       onChange={(e) => setQty({ ...qty, [l.id]: e.target.value })}
                     />
-                    <span className="whitespace-nowrap text-sm text-zinc-500">{l.items.unit}</span>
+                    <span className="whitespace-nowrap text-sm text-brand-500">{l.items.unit}</span>
                   </div>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
-        <p className="mt-1 text-xs text-zinc-400">수량을 0으로 하면 이번 발주에서 빠집니다.</p>
+        <p className="mt-1 text-xs text-brand-500">수량을 0으로 하면 이번 발주에서 빠집니다.</p>
       </div>
       <div>
         <label className="label">요청사항 (메시지에 함께 전달)</label>
         <input className="input" value={note} onChange={(e) => setNote(e.target.value)} placeholder="예: 금요일 오전까지 부탁드립니다" />
       </div>
       {!kakaoReady && (
-        <p className="rounded-md bg-amber-50 p-2 text-xs text-amber-800">
+        <p className="rounded-md bg-low-50 p-2 text-xs text-low-800">
           알림톡 설정 전이라 실제 카톡은 발송되지 않습니다. 승인 후 나오는 메시지를 복사해 직접 보낼 수 있습니다.
         </p>
       )}
@@ -134,7 +134,7 @@ export function SentActions({ orderId, body }: { orderId: string; body?: string 
   return (
     <section className="card space-y-3">
       <h2 className="card-title mb-0">보낸 메시지</h2>
-      {body && <pre className="whitespace-pre-wrap rounded-md bg-zinc-50 p-3 text-sm">{body}</pre>}
+      {body && <pre className="whitespace-pre-wrap rounded-md bg-brand-50 p-3 text-sm">{body}</pre>}
       <Msg {...msg} />
       <div className="flex flex-wrap gap-2">
         {body && (
@@ -190,14 +190,14 @@ export function ReceiveForm({ orderId, lines }: { orderId: string; lines: OrderL
     <section className="card space-y-3">
       <div>
         <h2 className="card-title mb-0">입고 처리</h2>
-        <p className="text-sm text-zinc-500">물건을 받으면 실제 받은 수량과 유효기간을 입력하세요. 재고에 바로 반영됩니다.</p>
+        <p className="text-sm text-brand-500">물건을 받으면 실제 받은 수량과 유효기간을 입력하세요. 재고에 바로 반영됩니다.</p>
       </div>
       <div className="space-y-2">
         {lines.map((l) => (
-          <div key={l.id} className="grid grid-cols-2 gap-2 border-b border-zinc-100 pb-2 sm:grid-cols-[2fr_1fr_1.3fr_1fr]">
+          <div key={l.id} className="grid grid-cols-2 gap-2 border-b border-brand-100 pb-2 sm:grid-cols-[2fr_1fr_1.3fr_1fr]">
             <div className="col-span-2 text-sm sm:col-span-1 sm:self-center">
-              {l.items.name} <span className="text-zinc-400">{l.items.spec}</span>
-              <div className="text-xs text-zinc-400">
+              {l.items.name} <span className="text-brand-500">{l.items.spec}</span>
+              <div className="text-xs text-brand-500">
                 발주 {l.quantity}
                 {l.items.unit}
               </div>

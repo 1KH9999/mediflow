@@ -1,10 +1,21 @@
 export const ORDER_STATUS: Record<string, { label: string; className: string }> = {
-  draft: { label: "승인 대기", className: "badge bg-amber-100 text-amber-800" },
-  sent: { label: "발송됨", className: "badge bg-blue-50 text-blue-700 ring-1 ring-blue-200" },
-  confirmed: { label: "거래처 확인", className: "badge bg-violet-50 text-violet-700 ring-1 ring-violet-200" },
-  received: { label: "입고 완료", className: "badge bg-brand-100 text-brand-800" },
-  cancelled: { label: "취소", className: "badge bg-zinc-100 text-zinc-500" },
+  draft: { label: "승인 대기", className: "badge bg-low-50 text-low-800" },
+  sent: { label: "발송됨", className: "badge bg-brand-100 text-brand-700" },
+  confirmed: { label: "거래처 확인", className: "badge bg-measure-50 text-measure-700" },
+  received: { label: "입고 완료", className: "badge bg-brand-50 text-brand-600" },
+  cancelled: { label: "취소", className: "badge bg-brand-50 text-brand-500" },
 };
+
+/** 'YYYY-MM-DD' 또는 ISO 시각 → '12월 8일' (weekday: true면 '12월 8일 화요일') */
+export function fmtMonthDay(d: string, weekday = false) {
+  const date = /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(`${d}T00:00:00+09:00`) : new Date(d);
+  return date.toLocaleDateString("ko-KR", {
+    timeZone: "Asia/Seoul",
+    month: "long",
+    day: "numeric",
+    ...(weekday ? { weekday: "long" } : {}),
+  });
+}
 
 export function fmtDate(d: string | null | undefined) {
   if (!d) return "-";

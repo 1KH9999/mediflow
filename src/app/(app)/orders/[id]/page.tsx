@@ -30,20 +30,20 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
 
   return (
     <div className="space-y-6">
-      <Link href="/orders" className="text-sm text-zinc-500 underline">
+      <Link href="/orders" className="text-sm text-brand-500 underline">
         ← 발주 목록
       </Link>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="page-title">
-            {supplier.company} {supplier.rep_name && <span className="font-normal text-zinc-500">· {supplier.rep_name}</span>}
+            {supplier.company} {supplier.rep_name && <span className="font-normal text-brand-500">· {supplier.rep_name}</span>}
           </h1>
-          <p className="text-sm text-zinc-500">{formatPhone(supplier.phone)}</p>
+          <p className="text-sm text-brand-500">{formatPhone(supplier.phone)}</p>
         </div>
         <span className={`${status.className} px-3 py-1 text-sm`}>{status.label}</span>
       </div>
 
-      <ol className="flex flex-wrap gap-x-6 gap-y-1 text-xs text-zinc-500">
+      <ol className="flex flex-wrap gap-x-6 gap-y-1 text-xs text-brand-500">
         <li>생성 {fmtDateTime(order.created_at)}</li>
         {order.sent_at && <li>발송 {fmtDateTime(order.sent_at)}</li>}
         {order.confirmed_at && <li>거래처 확인 {fmtDateTime(order.confirmed_at)}</li>}
@@ -76,7 +76,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
               {lines.map((l) => (
                 <tr key={l.id}>
                   <td className="td">
-                    {l.items.name} <span className="text-zinc-400">{l.items.spec}</span>
+                    {l.items.name} <span className="text-brand-500">{l.items.spec}</span>
                   </td>
                   <td className="td">
                     {l.quantity} {l.items.unit}
@@ -86,7 +86,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
               ))}
             </tbody>
           </table>
-          {order.note && <p className="mt-3 text-sm text-zinc-600">요청사항: {order.note}</p>}
+          {order.note && <p className="mt-3 text-sm text-brand-600">요청사항: {order.note}</p>}
         </section>
       )}
 
@@ -96,7 +96,7 @@ export default async function OrderDetail({ params }: { params: Promise<{ id: st
           <ul className="space-y-2 text-sm">
             {notes.map((n) => (
               <li key={n.id} className="flex flex-wrap gap-2">
-                <span className="text-zinc-500">{fmtDateTime(n.created_at)}</span>
+                <span className="text-brand-500">{fmtDateTime(n.created_at)}</span>
                 <span>
                   {n.status === "sent" && "✅ 카톡 발송"}
                   {n.status === "skipped" && "⏸ 미발송 (알림톡 설정 전)"}

@@ -49,16 +49,16 @@ export default async function SupplierOrderPage({ params }: { params: Promise<{ 
         <section className="card">
           <h2 className="card-title">
             <Package className="h-4.5 w-4.5 text-brand-600" /> 주문 품목
-            <span className="ml-auto text-xs font-normal text-zinc-400">{order.lines.length}개 품목</span>
+            <span className="ml-auto text-xs font-normal text-brand-500">{order.lines.length}개 품목</span>
           </h2>
-          <ul className="divide-y divide-zinc-100">
+          <ul className="divide-y divide-brand-100">
             {order.lines.map((l, i) => (
               <li key={i} className="flex items-center justify-between gap-3 py-3">
                 <div>
                   <div className="font-medium">
-                    {l.name} <span className="font-normal text-zinc-400">{l.spec}</span>
+                    {l.name} <span className="font-normal text-brand-500">{l.spec}</span>
                   </div>
-                  {l.manufacturer && <div className="text-xs text-zinc-400">{l.manufacturer}</div>}
+                  {l.manufacturer && <div className="text-xs text-brand-500">{l.manufacturer}</div>}
                 </div>
                 <div className="shrink-0 rounded-lg bg-brand-50 px-3 py-1 text-lg font-bold text-brand-800">
                   {l.quantity}
@@ -68,8 +68,8 @@ export default async function SupplierOrderPage({ params }: { params: Promise<{ 
             ))}
           </ul>
           {order.note && (
-            <p className="mt-3 flex gap-2 rounded-lg bg-amber-50 px-3 py-2.5 text-sm text-amber-900">
-              <MessageSquareText className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+            <p className="mt-3 flex gap-2 rounded-lg bg-low-50 px-3 py-2.5 text-sm text-low-800">
+              <MessageSquareText className="mt-0.5 h-4 w-4 shrink-0 text-low-700" />
               {order.note}
             </p>
           )}
@@ -82,7 +82,7 @@ export default async function SupplierOrderPage({ params }: { params: Promise<{ 
           </p>
         )}
         {order.status === "received" && (
-          <p className="rounded-xl bg-zinc-100 px-4 py-4 text-center text-zinc-600">병원에서 입고 완료한 주문입니다.</p>
+          <p className="rounded-xl bg-brand-100 px-4 py-4 text-center text-brand-600">병원에서 입고 완료한 주문입니다.</p>
         )}
         {order.status === "cancelled" && (
           <p className="rounded-xl bg-red-50 px-4 py-4 text-center text-red-700">병원에서 취소한 주문입니다.</p>
@@ -93,7 +93,7 @@ export default async function SupplierOrderPage({ params }: { params: Promise<{ 
             <Phone className="h-4 w-4" /> 병원에 전화하기 ({phone})
           </a>
         )}
-        <p className="pt-2 text-center text-xs text-zinc-400">{BRAND.name} · {BRAND.tagline}</p>
+        <p className="pt-2 text-center text-xs text-brand-500">{BRAND.name} · {BRAND.tagline}</p>
       </main>
     </div>
   );

@@ -1,24 +1,15 @@
 import Link from "next/link";
-import {
-  AlertTriangle,
-  ArrowRight,
-  CalendarClock,
-  ClipboardList,
-  Package,
-  PackageX,
-  ShoppingCart,
-  Truck,
-} from "lucide-react";
 import { getContext } from "@/lib/context";
-import { ORDER_STATUS, daysUntil, fmtDate, todayKST } from "@/lib/format";
+import { ORDER_STATUS, daysUntil, fmtMonthDay, todayKST } from "@/lib/format";
+import { StockShelf } from "@/components/stock-shelf";
 
 export default async function Dashboard() {
-  const { supabase, clinic, displayName } = await getContext();
+  const { supabase, clinic } = await getContext();
 
   const today = todayKST();
   const limit = todayKST(clinic.expiry_alert_days);
 
-  const [{ data: items }, { data: lots }, { data: orders }, { data: lastCount }] = await Promise.all([
+  const [{ data: items }, { data: lots }, { data: stockLots }, { data: orders }, { data: lastCount }] = await Promise.all([
     supabase
       .from("item_stock")
       .select("id, name, spec, unit, usable, expired, on_order, safety_stock, supplier_id")
@@ -32,6 +23,12 @@ export default async function Dashboard() {
       .gt("quantity", 0)
       .not("expiry_date", "is", null)
       .lte("expiry_date", limit)
+      .order("expiry_date"),
+    supabase
+      .from("stock_lots")
+      .select("id, item_id, quantity, expiry_date, lot_no")
+      .eq("clinic_id", clinic.id)
+      .gt("quantity", 0)
       .order("expiry_date"),
     supabase
       .from("orders")
@@ -48,171 +45,132 @@ export default async function Dashboard() {
       .maybeSingle(),
   ]);
 
-  // 유효기간 지난 재고는 제외한 '사용 가능' 수량 기준
-  const low = (items ?? []).filter((i) => i.usable < i.safety_stock);
   const noSupplier = (items ?? []).filter((i) => !i.supplier_id);
-  const expiredLots = (lots ?? []).filter((l) => (l.expiry_date as string) < today);
   const drafts = (orders ?? []).filter((o) => o.status === "draft");
   const daysSinceCount = lastCount ? -daysUntil(lastCount.counted_at.slice(0, 10)) : null;
+  const supplierOf = (o: NonNullable<typeof orders>[number]) =>
+    o.suppliers as unknown as { company: string; rep_name: string | null } | null;
+
+  const draftSummary = (() => {
+    if (drafts.length !== 1) return `거래처 ${drafts.length}곳에 보낼 발주안이 있습니다.`;
+    const s = supplierOf(drafts[0]);
+    const who = s ? `${s.company}${s.rep_name ? ` ${s.rep_name} 님` : ""}께` : "거래처에";
+    return `${who} 품목 ${(drafts[0].order_lines as unknown[]).length}개를 요청합니다.`;
+  })();
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="page-title">안녕하세요{displayName ? `, ${displayName}님` : ""}</h1>
-        <p className="page-desc">{clinic.name}의 오늘 재고 현황입니다.</p>
-      </div>
-
-      {drafts.length > 0 && (
-        <Link
-          href="/orders"
-          className="flex items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-5 py-4 transition hover:bg-amber-100/70"
-        >
-          <span className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-amber-400/90 text-amber-950">
-              <ShoppingCart className="h-4.5 w-4.5" />
-            </span>
-            <span>
-              <span className="block font-semibold text-amber-950">승인을 기다리는 발주 {drafts.length}건</span>
-              <span className="block text-sm text-amber-800">확인 후 승인하면 거래처로 카톡이 발송됩니다.</span>
-            </span>
+    <div className="space-y-8">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="page-title">재고 수위</h1>
+          <p className="page-desc">점선 아래로 내려간 품목은 발주가 필요합니다. {fmtMonthDay(today, true)} 기준.</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
+          <span className="text-sm text-brand-600">
+            {lastCount
+              ? `마지막 실사 ${fmtMonthDay(lastCount.counted_at)}, ${daysSinceCount === 0 ? "오늘" : `${daysSinceCount}일 전`}`
+              : "아직 실사 기록이 없어요"}
           </span>
-          <ArrowRight className="h-5 w-5 shrink-0 text-amber-700" />
-        </Link>
-      )}
-
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat href="/items" icon={Package} label="등록 품목" value={items?.length ?? 0} unit="개" />
-        <Stat href="#low" icon={PackageX} label="재고 부족" value={low.length} unit="개" tone={low.length ? "danger" : "ok"} />
-        <Stat
-          href="#expiry"
-          icon={CalendarClock}
-          label={`유효기간 ${clinic.expiry_alert_days}일 이내`}
-          value={lots?.length ?? 0}
-          unit="건"
-          tone={expiredLots.length ? "danger" : lots?.length ? "warn" : "ok"}
-        />
-        <Stat href="/orders" icon={Truck} label="진행 중 발주" value={orders?.length ?? 0} unit="건" />
-      </div>
-
-      <div className="relative overflow-hidden rounded-xl bg-brand-800 px-6 py-5 text-white">
-        <div className="pointer-events-none absolute -top-16 -right-10 h-48 w-48 rounded-full bg-brand-600/50 blur-2xl" />
-        <div className="relative flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-4">
-            <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/10 ring-1 ring-white/15">
-              <ClipboardList className="h-5 w-5 text-accent-300" />
-            </span>
-            <div>
-              <p className="text-sm text-brand-200">마지막 실사</p>
-              <p className="text-lg font-semibold">
-                {lastCount ? fmtDate(lastCount.counted_at) : "아직 실사 기록이 없어요"}
-                {daysSinceCount !== null && (
-                  <span className="ml-2 text-sm font-normal text-brand-200">
-                    {daysSinceCount === 0 ? "오늘" : `${daysSinceCount}일 전`}
-                  </span>
-                )}
-              </p>
-            </div>
-          </div>
-          <Link
-            href="/count"
-            className="inline-flex items-center gap-1.5 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-brand-900 transition hover:bg-brand-50"
-          >
-            재고 실사하기 <ArrowRight className="h-4 w-4" />
+          <Link href="/count" className="btn">
+            재고 실사 시작
           </Link>
         </div>
       </div>
 
-      {noSupplier.length > 0 && (
-        <div className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-          <span>
-            거래처가 지정되지 않은 품목이 {noSupplier.length}개 있습니다. 이 품목들은 발주안이 자동으로 만들어지지 않습니다.{" "}
-            <Link href="/items" className="font-medium underline">
-              품목 관리
-            </Link>
-          </span>
-        </div>
+      <StockShelf items={items ?? []} lots={stockLots} />
+
+      {drafts.length > 0 && (
+        <section className="flex flex-wrap items-center gap-x-6 gap-y-4 rounded-2xl bg-brand-900 px-7 py-5.5 text-white">
+          <div className="min-w-0 flex-[1_1_360px]">
+            <h2 className="text-lg font-semibold">승인을 기다리는 발주 {drafts.length}건</h2>
+            <p className="mt-1 text-sm leading-relaxed text-brand-200">
+              {draftSummary} 승인하면 알림톡으로 바로 전달됩니다.
+            </p>
+          </div>
+          <Link
+            href={drafts.length === 1 ? `/orders/${drafts[0].id}` : "/orders"}
+            className="inline-flex min-h-11 items-center rounded-[10px] bg-white px-5 text-[15px] font-semibold text-brand-900 transition hover:bg-brand-100"
+          >
+            발주안 검토
+          </Link>
+        </section>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <section id="low" className="card scroll-mt-32">
-          <h2 className="card-title">
-            <PackageX className="h-4.5 w-4.5 text-red-500" /> 재고 부족 품목
-          </h2>
-          {low.length === 0 ? (
-            <Empty>안전재고 미만 품목이 없습니다.</Empty>
-          ) : (
-            <div className="-mx-2 overflow-x-auto">
-              <table className="w-full min-w-[420px]">
-                <thead>
-                  <tr>
-                    <th className="th">품목</th>
-                    <th className="th">사용 가능</th>
-                    <th className="th">안전재고</th>
-                    <th className="th">발주 중</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {low.map((i) => (
-                    <tr key={i.id}>
-                      <td className="td font-medium">
-                        {i.name} <span className="font-normal text-zinc-400">{i.spec}</span>
-                      </td>
-                      <td className="td font-semibold whitespace-nowrap text-red-600">
-                        {i.usable} {i.unit}
-                        {i.expired > 0 && (
-                          <div className="text-xs font-normal text-zinc-500">만료 {i.expired} 제외</div>
-                        )}
-                      </td>
-                      <td className="td">{i.safety_stock}</td>
-                      <td className="td whitespace-nowrap">
-                        {i.on_order > 0 ? (
-                          <span className="badge bg-blue-50 text-blue-700">
-                            {i.on_order} {i.unit}
-                          </span>
-                        ) : (
-                          <span className="text-zinc-400">-</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </section>
+      {noSupplier.length > 0 && (
+        <p className="rounded-xl bg-low-50 px-5 py-3.5 text-sm leading-relaxed text-low-800">
+          거래처가 지정되지 않은 품목 {noSupplier.length}개는 발주안이 자동으로 만들어지지 않습니다.{" "}
+          <Link href="/items" className="font-semibold underline underline-offset-2">
+            품목에서 거래처 지정
+          </Link>
+        </p>
+      )}
 
-        <section id="expiry" className="card scroll-mt-32">
-          <h2 className="card-title">
-            <CalendarClock className="h-4.5 w-4.5 text-amber-500" /> 유효기간 임박 / 경과
-          </h2>
+      <div className="flex flex-wrap gap-8">
+        <section id="expiry" className="min-w-0 flex-[1_1_420px] scroll-mt-32">
+          <h2 className="mb-3 text-lg font-semibold">유효기간이 다가오는 재고</h2>
           {!lots?.length ? (
-            <Empty>임박한 재고가 없습니다.</Empty>
+            <Empty>앞으로 {clinic.expiry_alert_days}일 안에 유효기간이 끝나는 재고가 없습니다.</Empty>
           ) : (
-            <ul className="space-y-2">
-              {lots.map((l) => {
+            <ul className="rounded-2xl bg-white py-1">
+              {lots.map((l, idx) => {
                 const it = l.items as unknown as { name: string; spec: string | null; unit: string };
                 const exp = l.expiry_date as string;
                 const d = daysUntil(exp);
-                const expired = exp < today;
-                const tone = expired
-                  ? "bg-red-50 text-red-700 ring-red-200"
-                  : d <= 30
-                    ? "bg-orange-50 text-orange-700 ring-orange-200"
-                    : "bg-amber-50 text-amber-700 ring-amber-200";
+                const tone =
+                  d < 0
+                    ? "bg-low-100 text-low-800"
+                    : d <= 30
+                      ? "bg-low-50 text-low-800"
+                      : "bg-measure-50 text-measure-700";
                 return (
-                  <li key={l.id} className="flex items-center justify-between gap-3 rounded-lg border border-zinc-100 px-3 py-2.5">
+                  <li
+                    key={l.id}
+                    className={`flex items-center justify-between gap-3 px-6 py-3.5 ${idx ? "border-t border-brand-100" : ""}`}
+                  >
                     <div className="min-w-0">
-                      <div className="truncate text-sm font-medium">
-                        {it.name} <span className="font-normal text-zinc-400">{it.spec}</span>
+                      <div className="text-[15px] font-semibold">
+                        {it.name} <span className="font-normal text-brand-500">{it.spec}</span>
                       </div>
-                      <div className="text-xs text-zinc-500">
-                        {exp}
-                        {l.lot_no && ` · LOT ${l.lot_no}`} · {l.quantity}
-                        {it.unit}
+                      <div className="text-[13px] text-brand-500">
+                        {l.lot_no ? `로트 ${l.lot_no}, ` : ""}
+                        {l.quantity}
+                        {it.unit}, {fmtMonthDay(exp)}까지
                       </div>
                     </div>
-                    <span className={`badge shrink-0 ring-1 ${tone}`}>{expired ? `${-d}일 경과` : `D-${d}`}</span>
+                    <span className={`badge shrink-0 ${tone}`}>
+                      {d < 0 ? `${-d}일 지남` : d === 0 ? "오늘까지" : `${d}일 남음`}
+                    </span>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </section>
+
+        <section className="min-w-0 flex-[1_1_420px]">
+          <h2 className="mb-3 text-lg font-semibold">진행 중인 발주</h2>
+          {!orders?.length ? (
+            <Empty>진행 중인 발주가 없습니다. 실사를 하면 부족한 품목으로 발주안이 만들어집니다.</Empty>
+          ) : (
+            <ul className="rounded-2xl bg-white py-1">
+              {orders.map((o, idx) => {
+                const s = supplierOf(o);
+                return (
+                  <li key={o.id} className={idx ? "border-t border-brand-100" : ""}>
+                    <Link
+                      href={`/orders/${o.id}`}
+                      className="flex items-center justify-between gap-3 px-6 py-3.5 transition hover:bg-brand-50"
+                    >
+                      <span className="min-w-0">
+                        <span className="block text-[15px] font-semibold">
+                          {s?.company} {s?.rep_name && <span className="font-normal text-brand-500">{s.rep_name}</span>}
+                        </span>
+                        <span className="block text-[13px] text-brand-500">
+                          품목 {(o.order_lines as unknown[]).length}개, {fmtMonthDay(o.created_at)} 요청
+                        </span>
+                      </span>
+                      <span className={`shrink-0 ${ORDER_STATUS[o.status].className}`}>{ORDER_STATUS[o.status].label}</span>
+                    </Link>
                   </li>
                 );
               })}
@@ -220,83 +178,10 @@ export default async function Dashboard() {
           )}
         </section>
       </div>
-
-      <section className="card">
-        <h2 className="card-title">
-          <Truck className="h-4.5 w-4.5 text-brand-600" /> 진행 중 발주
-        </h2>
-        {!orders?.length ? (
-          <Empty>진행 중인 발주가 없습니다.</Empty>
-        ) : (
-          <ul className="divide-y divide-zinc-100">
-            {orders.map((o) => {
-              const s = o.suppliers as unknown as { company: string; rep_name: string | null } | null;
-              return (
-                <li key={o.id}>
-                  <Link
-                    href={`/orders/${o.id}`}
-                    className="-mx-2 flex items-center justify-between gap-3 rounded-lg px-2 py-3 transition hover:bg-zinc-50"
-                  >
-                    <span>
-                      <span className="block text-sm font-medium">
-                        {s?.company}
-                        {s?.rep_name && <span className="font-normal text-zinc-500"> · {s.rep_name}</span>}
-                      </span>
-                      <span className="block text-xs text-zinc-500">
-                        품목 {(o.order_lines as unknown[]).length}개 · {fmtDate(o.created_at)}
-                      </span>
-                    </span>
-                    <span className={ORDER_STATUS[o.status].className}>{ORDER_STATUS[o.status].label}</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </section>
     </div>
   );
 }
 
-const TONES = {
-  default: { icon: "bg-brand-50 text-brand-700", value: "text-zinc-900" },
-  ok: { icon: "bg-brand-50 text-brand-700", value: "text-zinc-900" },
-  warn: { icon: "bg-amber-50 text-amber-600", value: "text-amber-600" },
-  danger: { icon: "bg-red-50 text-red-600", value: "text-red-600" },
-};
-
-function Stat({
-  href,
-  icon: Icon,
-  label,
-  value,
-  unit,
-  tone = "default",
-}: {
-  href: string;
-  icon: React.ComponentType<{ className?: string }>;
-  label: string;
-  value: number;
-  unit: string;
-  tone?: keyof typeof TONES;
-}) {
-  const t = TONES[tone];
-  return (
-    <Link href={href} className="card group flex flex-col gap-3 transition hover:border-brand-200 hover:shadow-md">
-      <span className={`flex h-9 w-9 items-center justify-center rounded-lg ${t.icon}`}>
-        <Icon className="h-4.5 w-4.5" />
-      </span>
-      <span>
-        <span className="block text-xs text-zinc-500">{label}</span>
-        <span className={`mt-0.5 block text-2xl font-bold tracking-tight ${t.value}`}>
-          {value}
-          <span className="ml-0.5 text-sm font-medium text-zinc-400">{unit}</span>
-        </span>
-      </span>
-    </Link>
-  );
-}
-
 function Empty({ children }: { children: React.ReactNode }) {
-  return <p className="rounded-lg bg-zinc-50 px-4 py-6 text-center text-sm text-zinc-400">{children}</p>;
+  return <p className="rounded-2xl bg-white px-6 py-8 text-center text-sm text-brand-500">{children}</p>;
 }

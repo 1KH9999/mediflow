@@ -30,7 +30,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
         </form>
       </div>
 
-      <div className="inline-flex rounded-lg bg-zinc-200/60 p-1 text-sm">
+      <div className="inline-flex rounded-lg bg-brand-200/60 p-1 text-sm">
         {[
           { href: "/orders", label: "진행 중", on: !all },
           { href: "/orders?all=1", label: "전체 내역", on: !!all },
@@ -39,7 +39,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
             key={t.href}
             href={t.href}
             className={`rounded-md px-3 py-1.5 transition ${
-              t.on ? "bg-white font-semibold text-brand-800 shadow-sm" : "text-zinc-500 hover:text-zinc-800"
+              t.on ? "bg-white font-semibold text-brand-800 shadow-sm" : "text-brand-500 hover:text-brand-800"
             }`}
           >
             {t.label}
@@ -48,9 +48,9 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
       </div>
 
       {sorted.length === 0 ? (
-        <p className="card py-10 text-center text-sm text-zinc-400">발주가 없습니다.</p>
+        <p className="card py-10 text-center text-sm text-brand-500">발주가 없습니다.</p>
       ) : (
-        <ul className="card divide-y divide-zinc-100 p-0">
+        <ul className="card divide-y divide-brand-100 p-0">
           {sorted.map((o) => {
             const s = o.suppliers as unknown as { company: string; rep_name: string | null } | null;
             return (
@@ -61,9 +61,9 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                 >
                   <div>
                     <div className="font-medium">
-                      {s?.company} {s?.rep_name && <span className="font-normal text-zinc-500">· {s.rep_name}</span>}
+                      {s?.company} {s?.rep_name && <span className="font-normal text-brand-500">· {s.rep_name}</span>}
                     </div>
-                    <div className="text-xs text-zinc-500">
+                    <div className="text-xs text-brand-500">
                       품목 {(o.order_lines as unknown[]).length}개 · 생성 {fmtDate(o.created_at)}
                       {o.sent_at && ` · 발송 ${fmtDate(o.sent_at)}`}
                       {o.received_at && ` · 입고 ${fmtDate(o.received_at)}`}

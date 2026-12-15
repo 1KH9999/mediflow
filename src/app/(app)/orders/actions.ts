@@ -91,12 +91,15 @@ export async function approveOrder(orderId: string, lines: LineInput[], note: st
 /** 거래처에 주문 요청 메시지 발송 + 기록 */
 async function notifySupplier(orderId: string) {
   const { supabase, clinic } = await getContext();
-  const { data: order } = await supabase
+  const { data: order, error } = await supabase
     .from("orders")
     .select("id, note, confirm_token, suppliers(phone), order_lines(quantity, items(name, spec, unit))")
     .eq("id", orderId)
-    .single();
-  if (!order) return { status: "failed" as const, error: "발주를 찾을 수 없습니다." };
+    .eq("clinic_id", clinic.id)
+    .in("status", ["sent", "confirmed"])
+    .maybeSingle();
+  if (error) return { status: "failed" as const, error: "발주 상태를 확인하지 못했습니다." };
+  if (!order) return { status: "failed" as const, error: "발송 또는 거래처 확인 상태의 발주만 보낼 수 있습니다." };
 
   const lines = order.order_lines as unknown as { quantity: number; items: { name: string; spec: string | null; unit: string } }[];
   const itemsText =

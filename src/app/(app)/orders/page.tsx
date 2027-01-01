@@ -26,9 +26,12 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
           <p className="page-desc">승인 후 발주를 열어 채널별 발송 상태와 거래처 확인 여부를 살펴보세요.</p>
         </div>
         {generation === "failed" && <p role="alert">발주안 생성 실패. 다시 시도하세요.</p>}
-        <form action={generateDrafts}>
-          <button className="btn-outline">재고 기준으로 발주안 다시 만들기</button>
-        </form>
+        <div className="flex flex-wrap gap-2">
+          <form action={generateDrafts}>
+            <button className="btn-outline">재고 기준으로 발주안 다시 만들기</button>
+          </form>
+          <Link href="/orders/new" className="btn">품목 골라 발주하기</Link>
+        </div>
       </div>
 
       <div className="inline-flex rounded-lg bg-brand-200/60 p-1 text-sm">

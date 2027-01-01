@@ -54,6 +54,20 @@ export async function setItemActive(id: string, active: boolean) {
   revalidatePath("/items");
 }
 
+export type StandardLine = { item_id: string; safety_stock?: number; reorder_qty?: number; supplier_id?: string };
+
+/** 안전재고·발주수량·거래처를 여러 품목에 한꺼번에 저장한다. 하나라도 잘못되면 전부 저장하지 않는다. */
+export async function fillStandards(lines: StandardLine[]): Promise<{ error: string } | { count: number }> {
+  const { supabase, clinic } = await getContext();
+  const int = (n: number | undefined, min: number) => n === undefined || (Number.isInteger(n) && n >= min);
+  if (!Array.isArray(lines) || !lines.every((l) => int(l.safety_stock, 0) && int(l.reorder_qty, 1)))
+    return { error: "안전재고는 0 이상, 발주수량은 1 이상의 정수로 입력해 주세요." };
+  const { data, error } = await supabase.rpc("fill_item_standards", { p_clinic: clinic.id, p_lines: lines });
+  if (error) return { error: error.message };
+  revalidatePath("/", "layout");
+  return { count: data as number };
+}
+
 // ───────── 엑셀 가져오기 ─────────
 // 단계마다 원본 파일을 다시 받아 서버에서 읽는다. 화면이 계산한 행은 받지 않는다.
 

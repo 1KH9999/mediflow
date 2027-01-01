@@ -101,4 +101,11 @@ body {
   .tube-safety {
     @apply absolute -right-[52px] -left-[52px] border-t-2 border-dashed border-low-700;
   }
+
+  /* 재고 수위 눈금: 가득 = 안전재고. 오른쪽 끝 점선이 안전재고선 */
+  .level {
+    @apply h-3 overflow-hidden rounded-l-[4px] border border-r-2 border-brand-300 border-r-low-700;
+    border-right-style: dashed;
+    background: repeating-linear-gradient(to right, transparent 0 calc(10% - 1px), var(--color-rule) calc(10% - 1px) 10%);
+  }
 }

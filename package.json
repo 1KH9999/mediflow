@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test:db": "node scripts/e2e-db.mjs",
+    "test:manual-order": "node --no-warnings scripts/e2e-manual-order.mjs",
     "test:import": "node --no-warnings scripts/e2e-import.mjs",
     "test:receipt": "node --no-warnings scripts/e2e-receipt.mjs",
     "test:delivery": "node --no-warnings scripts/e2e-delivery.mjs",

@@ -36,7 +36,7 @@ function initialChoice(sheet: SheetHead, header: number): Choice {
   return Object.fromEntries(suggestColumns(cells).map((c) => [c.column, c.field ?? (c.candidates.length ? "?" : "")]));
 }
 
-export function ImportWizard({ today }: { today: string }) {
+export function ImportWizard({ today, missing }: { today: string; missing: number }) {
   const [step, setStep] = useState<Step>("file");
   const [file, setFile] = useState<File | null>(null);
   const [sheets, setSheets] = useState<SheetHead[]>([]);
@@ -51,12 +51,12 @@ export function ImportWizard({ today }: { today: string }) {
   const [stale, setStale] = useState(false);
   const [pending, start] = useTransition();
   const headingRef = useRef<HTMLHeadingElement>(null);
-  const moved = useRef(false);
+  const shownStep = useRef<Step>(step);
 
   // 단계가 바뀌면 제목으로 초점을 옮겨 화면 낭독기와 키보드 사용자가 따라올 수 있게 한다.
   useEffect(() => {
-    if (moved.current) headingRef.current?.focus();
-    moved.current = true;
+    if (shownStep.current !== step) headingRef.current?.focus();
+    shownStep.current = step;
   }, [step]);
 
   const sheet = sheets[sheetIdx];
@@ -212,6 +212,12 @@ export function ImportWizard({ today }: { today: string }) {
           {result.repeated && <p className="text-sm text-brand-600">이미 처리된 요청이라 저장된 결과를 보여드립니다. 다시 반영하지 않았습니다.</p>}
           {result.drafted > 0 && (
             <p className="text-sm text-brand-600">부족한 품목은 발주안으로만 만들었습니다. <Link className="link" href="/orders">발주</Link>에서 확인하고 승인하기 전에는 거래처에 보내지 않습니다.</p>
+          )}
+          {missing > 0 && (
+            <div className="space-y-3 rounded-xl bg-low-50 px-5 py-4 text-sm text-low-800">
+              <p>안전재고나 거래처가 비어 있는 품목이 {missing}개 있습니다. 비어 있으면 부족해도 발주안이 자동으로 만들어지지 않습니다.</p>
+              <Link href="/items/standards" className="btn">발주 기준 채우기</Link>
+            </div>
           )}
           <button type="button" className="btn-outline" onClick={reset}>다른 파일 등록</button>
         </div>

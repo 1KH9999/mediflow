@@ -3,15 +3,18 @@
 import { useMemo, useState, useTransition } from "react";
 import { ItemForm, type Item, type SupplierOption } from "./item-form";
 import { setItemActive } from "./actions";
+import { StockAdjust, type StockLot } from "@/components/stock-adjust";
 
-export function ItemList({ items, suppliers, today, limit }: { items: Item[]; suppliers: SupplierOption[]; today: string; limit: string }) {
+export function ItemList({ items, lots, suppliers, today, limit, initialFilter }: {
+  items: Item[]; lots: StockLot[] | null; suppliers: SupplierOption[]; today: string; limit: string; initialFilter: string;
+}) {
   const [editing, setEditing] = useState<string | null>(null);
   const [q, setQ] = useState("");
   const [showInactive, setShowInactive] = useState(false);
   const [pending, start] = useTransition();
   const supplierName = useMemo(() => new Map(suppliers.map((s) => [s.id, s.company])), [suppliers]);
 
-  const [filter, setFilter] = useState("");
+  const [filter, setFilter] = useState(initialFilter);
   const search = q.trim().toLowerCase();
   function matches(i: Item) {
     switch (filter) {
@@ -96,6 +99,7 @@ export function ItemList({ items, suppliers, today, limit }: { items: Item[]; su
                       )}
                     </td>
                     <td className="td col-span-2 whitespace-nowrap text-right">
+                      {lots && i.active && <StockAdjust item={i} lots={lots.filter((l) => l.item_id === i.id)} />}{" "}
                       <button className="min-h-11 px-2 text-sm underline" onClick={() => setEditing(i.id)}>
                         수정
                       </button>{" "}

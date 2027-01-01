@@ -23,8 +23,16 @@ export async function signUp(_: AuthState, formData: FormData): Promise<AuthStat
     email: String(formData.get("email") ?? "").trim(),
     password,
   });
-  if (error) return { error: error.message };
-  if (!data.session) return { message: "가입 확인 메일을 보냈습니다. 메일의 링크를 누른 뒤 로그인해 주세요." };
+  if (error) {
+    if (error.code === "user_already_exists") return { error: "이미 가입된 이메일입니다. 로그인해 주세요." };
+    if (error.code === "email_address_invalid") return { error: "이메일 주소를 확인해 주세요." };
+    if (error.code === "weak_password") return { error: "더 안전한 비밀번호를 입력해 주세요." };
+    if (error.code === "over_request_rate_limit" || error.code === "over_email_send_rate_limit")
+      return { error: "가입 요청이 많습니다. 잠시 후 다시 시도해 주세요." };
+    return { error: "가입하지 못했습니다. 잠시 후 다시 시도해 주세요." };
+  }
+  // 세션이 없으면 가입이 끝난 것이 아니다 (운영 인증 설정에서 이메일 확인이 켜진 경우).
+  if (!data.session) return { error: "가입 후 자동 로그인이 되지 않았습니다. 고객센터에 문의해 주세요." };
   redirect("/onboarding");
 }
 

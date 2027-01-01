@@ -1,6 +1,10 @@
 import { revalidatePath } from "next/cache";
 import { getContext } from "@/lib/context";
 import { normalizePhone } from "@/lib/format";
+import { CHANNEL_LABEL, CHANNELS } from "@/lib/delivery/channels";
+import { isEmailConfigured } from "@/lib/delivery/email";
+import { mockMode } from "@/lib/delivery/mock";
+import { siteUrl } from "@/lib/delivery/order-message";
 import { isKakaoConfigured } from "@/lib/notify";
 
 async function saveClinic(formData: FormData) {
@@ -21,6 +25,7 @@ async function saveClinic(formData: FormData) {
 
 export default async function SettingsPage() {
   const { clinic } = await getContext();
+  const configured = { alimtalk: isKakaoConfigured(), email: isEmailConfigured() };
   return (
     <div className="space-y-6">
       <h1 className="page-title">설정</h1>
@@ -46,14 +51,27 @@ export default async function SettingsPage() {
         </div>
       </form>
       <section className="card text-sm">
-        <h2 className="mb-1 font-semibold">카카오 알림톡</h2>
-        {isKakaoConfigured() ? (
-          <p className="text-emerald-700">연결됨 — 발주 승인 시 거래처로 알림톡이 발송됩니다.</p>
-        ) : (
-          <p className="text-low-700">
-            설정 전 — 발주 승인 시 메시지가 기록만 되고 실제 발송되지 않습니다. 메시지를 복사해 직접 보낼 수 있습니다.
-          </p>
+        <h2 className="mb-2 font-semibold">발주 전달 방법</h2>
+        <ul className="divide-y divide-brand-100">
+          {CHANNELS.map((c) => (
+            <li key={c} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2">
+              <span className="w-28 font-medium">{CHANNEL_LABEL[c]}</span>
+              {mockMode(c) ? (
+                <span className="text-low-700">모의 발송 — 개발용이라 실제로는 보내지 않습니다.</span>
+              ) : configured[c] ? (
+                <span className="text-emerald-700">설정값 있음 — 승인할 때 선택하면 발송을 요청합니다.</span>
+              ) : (
+                <span className="text-low-700">설정 전 — 기록만 남고 발송되지 않습니다.</span>
+              )}
+            </li>
+          ))}
+        </ul>
+        {!siteUrl() && (
+          <p className="mt-2 text-low-700">확인 링크의 사이트 주소가 설정되지 않아 발주를 승인할 수 없습니다.</p>
         )}
+        <p className="mt-2 text-xs text-brand-500">
+          설정 여부만 표시하며 실제 도착을 보장하지 않습니다. 설정과 관계없이 메시지를 복사해 직접 보낼 수 있습니다.
+        </p>
       </section>
     </div>
   );

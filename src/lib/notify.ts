@@ -1,6 +1,8 @@
 import crypto from "node:crypto";
 import { formatPhone } from "@/lib/format";
 import { BRAND } from "@/lib/brand";
+import { mockMode, mockSend } from "@/lib/delivery/mock";
+import type { SendResult } from "@/lib/delivery/types";
 
 /**
  * 카카오 알림톡 발송 (솔라피 API).
@@ -13,9 +15,13 @@ import { BRAND } from "@/lib/brand";
  *  SOLAPI_TEMPLATE_ORDER              – 승인된 '발주 요청' 템플릿 ID
  */
 
-export type SendResult = { status: "sent" | "failed" | "skipped" | "pending"; error?: string };
+export type { SendResult };
 
 export function isKakaoConfigured() {
+  return Boolean(mockMode("alimtalk")) || hasSolapiConfig();
+}
+
+function hasSolapiConfig() {
   return Boolean(
     process.env.SOLAPI_API_KEY &&
       process.env.SOLAPI_API_SECRET &&
@@ -38,8 +44,11 @@ export async function sendAlimtalk(opts: {
   to: string;
   templateId: string;
   variables: Record<string, string>;
+  attemptId: string;
 }): Promise<SendResult> {
-  if (!isKakaoConfigured()) return { status: "skipped", error: "알림톡 설정 전 (미발송)" };
+  const mock = mockMode("alimtalk");
+  if (mock) return mockSend(mock, opts.attemptId);
+  if (!hasSolapiConfig()) return { status: "skipped", error: "알림톡 설정 전 (미발송)" };
   const unknown: SendResult = { status: "pending", error: "접수 여부가 불분명합니다. 솔라피 발송 내역을 확인하세요." };
   try {
     const res = await fetch("https://api.solapi.com/messages/v4/send-many/detail", {
@@ -66,7 +75,7 @@ export async function sendAlimtalk(opts: {
     const failed = json?.failedMessageList?.[0];
     if (failed) return { status: "failed", error: failed.statusMessage ?? "발송 실패" };
     if (!json?.groupInfo?.groupId) return unknown;
-    return { status: "sent" };
+    return { status: "sent", ref: String(json.groupInfo.groupId) };
   } catch {
     return unknown;
   }

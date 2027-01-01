@@ -7,7 +7,7 @@ export default async function SuppliersPage() {
   const [{ data: suppliers }, { data: items }] = await Promise.all([
     supabase
       .from("suppliers")
-      .select("id, company, rep_name, phone, memo, active")
+      .select("id, company, rep_name, phone, email, preferred_channel, memo, active")
       .eq("clinic_id", clinic.id)
       .order("active", { ascending: false })
       .order("company"),
@@ -21,7 +21,7 @@ export default async function SuppliersPage() {
     <div className="space-y-6">
       <div>
         <h1 className="page-title">거래처</h1>
-        <p className="page-desc">발주 승인 시 이 번호로 카카오 알림톡이 발송됩니다.</p>
+        <p className="page-desc">발주를 승인할 때 선호 발송 방식이 기본으로 선택됩니다.</p>
       </div>
       <section className="card">
         <h2 className="card-title">거래처 추가</h2>

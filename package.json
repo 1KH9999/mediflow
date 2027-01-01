@@ -7,7 +7,12 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test:db": "node scripts/e2e-db.mjs"
+    "test:db": "node scripts/e2e-db.mjs",
+    "test:import": "node --no-warnings scripts/e2e-import.mjs",
+    "test:receipt": "node --no-warnings scripts/e2e-receipt.mjs",
+    "test:delivery": "node --no-warnings scripts/e2e-delivery.mjs",
+    "test:barcode": "node --test scripts/test-barcode.mjs",
+    "test:recognize": "node --test scripts/test-recognize.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -16,7 +21,8 @@
     "lucide-react": "1.73.0",
     "next": "^16.4.6",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "zxing-wasm": "3.1.9"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",

@@ -2,7 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { approveOrder, cancelOrder, receiveOrder, resendOrder, saveDraft } from "../actions";
+import { CHANNEL_LABEL, DELIVERY_TEXT, type Channel, type DeliveryState } from "@/lib/delivery/channels";
+import { fmtDateTime } from "@/lib/format";
+import { approveOrder, cancelOrder, resendOrder, saveDraft } from "../actions";
 
 export type OrderLine = {
   id: string;
@@ -23,22 +25,26 @@ export function DraftEditor({
   orderId,
   lines,
   note: initialNote,
-  kakaoReady,
+  channels,
+  defaultSelected,
 }: {
   orderId: string;
   lines: OrderLine[];
   note: string;
-  kakaoReady: boolean;
+  channels: { channel: Channel; recipient: string; configured: boolean }[];
+  defaultSelected: Channel[];
 }) {
   const router = useRouter();
   const [qty, setQty] = useState<Record<string, string>>(() =>
     Object.fromEntries(lines.map((l) => [l.id, String(l.quantity)])),
   );
   const [note, setNote] = useState(initialNote);
+  const [selected, setSelected] = useState<Channel[]>(defaultSelected);
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState<{ error?: string; info?: string }>({});
 
   const payload = () => lines.map((l) => ({ id: l.id, quantity: Number(qty[l.id] || 0) }));
+  const willSend = channels.some((c) => c.configured && selected.includes(c.channel));
   const remaining = payload().filter((l) => l.quantity > 0).length;
 
   return (
@@ -80,11 +86,30 @@ export function DraftEditor({
         <label className="label">요청사항 (메시지에 함께 전달)</label>
         <input className="input" value={note} onChange={(e) => setNote(e.target.value)} placeholder="예: 금요일 오전까지 부탁드립니다" />
       </div>
-      {!kakaoReady && (
-        <p className="rounded-md bg-low-50 p-2 text-xs text-low-800">
-          알림톡 설정 전이라 실제 카톡은 발송되지 않습니다. 승인 후 나오는 메시지를 복사해 직접 보낼 수 있습니다.
+      <fieldset className="space-y-2">
+        <legend className="label">거래처에 보낼 방법</legend>
+        {channels.map((c) => (
+          <label key={c.channel} className="flex min-h-11 items-center gap-3 rounded-lg border border-brand-200 px-3 py-2 text-sm">
+            <input
+              type="checkbox"
+              className="h-5 w-5"
+              checked={selected.includes(c.channel)}
+              onChange={(e) =>
+                setSelected(e.target.checked ? [...selected, c.channel] : selected.filter((x) => x !== c.channel))
+              }
+            />
+            <span className="min-w-0 break-all">
+              {CHANNEL_LABEL[c.channel]} <span className="text-brand-500">{c.recipient}</span>
+              {!c.configured && <span className="block text-xs text-low-700">설정 전이라 실제로 발송되지 않습니다.</span>}
+            </span>
+          </label>
+        ))}
+        <p className="text-xs text-brand-500">
+          {selected.length === 0
+            ? "자동으로 보내지 않습니다. 승인 후 나오는 메시지와 링크를 복사해 직접 전달하세요."
+            : "발송에 실패해도 승인은 유지되며, 실패한 방식만 다시 보낼 수 있습니다."}
         </p>
-      )}
+      </fieldset>
       <Msg {...msg} />
       <div className="flex flex-wrap gap-2">
         <button
@@ -92,14 +117,14 @@ export function DraftEditor({
           disabled={pending || remaining === 0}
           onClick={() =>
             start(async () => {
-              const r = await approveOrder(orderId, payload(), note);
+              const r = await approveOrder(orderId, payload(), note, selected);
               if ("error" in r && r.error) setMsg({ error: r.error });
               else if ("warning" in r && r.warning) setMsg({ error: r.warning });
               router.refresh();
             })
           }
         >
-          {kakaoReady ? "승인하고 거래처에 발송" : "승인하고 메시지 만들기"}
+          {willSend ? "승인하고 거래처에 발송" : "승인하고 메시지 만들기"}
         </button>
         <button
           className="btn-outline"
@@ -128,134 +153,122 @@ export function DraftEditor({
   );
 }
 
-export function SentActions({ orderId, body, previous, canSend }: { orderId: string; body?: string; previous: string | null; canSend: boolean }) {
+export type DeliveryRow = {
+  channel: Channel;
+  recipient: string | null;
+  configured: boolean;
+  previous: string | null;
+  state: DeliveryState;
+  error: string | null;
+  mock: boolean;
+  at: string | null;
+};
+
+/** 채널별 발송 상태와 재시도, 메시지 복사, 발주 취소 */
+export function DeliveryPanel({
+  orderId,
+  body,
+  rows,
+  canSend,
+  canCancel,
+}: {
+  orderId: string;
+  body?: string;
+  rows: DeliveryRow[];
+  canSend: boolean;
+  canCancel: boolean;
+}) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState<{ error?: string; info?: string }>({});
 
+  const send = (row: DeliveryRow) => {
+    const label = CHANNEL_LABEL[row.channel];
+    const question =
+      row.state === "accepted"
+        ? `이미 ${label} 발송이 접수되었습니다. 한 번 더 보내면 중복 발주로 오해할 수 있습니다. 그래도 보낼까요?`
+        : row.state === "unknown"
+          ? "이전 요청이 접수되었을 수도 있습니다. 거래처와 발송사 내역을 확인하셨나요?"
+          : `${label}(으)로 발주 메시지를 보낼까요?`;
+    if (!confirm(question)) return;
+    start(async () => {
+      try {
+        const r = await resendOrder(orderId, row.channel, row.previous, row.state === "accepted");
+        setMsg("error" in r ? { error: `${label}: ${r.error}` } : { info: `${label}: 발송사가 요청을 접수했습니다.` });
+      } catch {
+        setMsg({ error: "요청 결과를 받지 못했습니다. 새로고침해 발송 상태를 확인하세요." });
+      }
+      router.refresh();
+    });
+  };
+
   return (
-    <section className="card space-y-3">
-      <h2 className="card-title mb-0">발주 메시지</h2>
-      {body && <pre className="whitespace-pre-wrap rounded-md bg-brand-50 p-3 text-sm">{body}</pre>}
+    <section className="card space-y-4">
+      <h2 className="card-title mb-0">발주 전달</h2>
+      <ul className="divide-y divide-brand-100">
+        {rows.map((r) => (
+          <li key={r.channel} className="flex flex-wrap items-center justify-between gap-3 py-3">
+            <div className="min-w-0 flex-1 space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-medium">{CHANNEL_LABEL[r.channel]}</span>
+                <span className={DELIVERY_TEXT[r.state].className}>
+                  {DELIVERY_TEXT[r.state].label}
+                  {r.mock && " (모의)"}
+                </span>
+              </div>
+              <p className="text-sm break-all text-brand-500">
+                {r.recipient ?? "등록된 연락처 없음"}
+                {r.at && ` · ${fmtDateTime(r.at)}`}
+              </p>
+              <p className="text-xs text-brand-500">
+                {r.mock ? "모의 발송이라 실제로는 보내지 않았습니다." : DELIVERY_TEXT[r.state].hint}
+              </p>
+              {r.error && r.state !== "skipped" && <p className="text-xs text-low-700">{r.error}</p>}
+              {!r.configured && r.state !== "skipped" && (
+                <p className="text-xs text-low-700">발송 설정이 없어 자동으로 보낼 수 없습니다.</p>
+              )}
+            </div>
+            {canSend && r.configured && r.recipient && (
+              <button className="btn-outline" disabled={pending || r.state === "requested"} onClick={() => send(r)}>
+                {r.state === "none" ? "보내기" : r.state === "accepted" ? "한 번 더 보내기" : "다시 보내기"}
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+      {body && <pre className="whitespace-pre-wrap break-words rounded-md bg-brand-50 p-3 text-sm">{body}</pre>}
       <Msg {...msg} />
       <div className="flex flex-wrap gap-2">
         {body && (
           <button
             className="btn-outline"
             onClick={async () => {
-              await navigator.clipboard.writeText(body);
-              setMsg({ info: "메시지를 복사했습니다. 카톡에 붙여넣어 보내세요." });
+              try {
+                await navigator.clipboard.writeText(body);
+                setMsg({ info: "메시지를 복사했습니다. 카톡이나 메일에 붙여넣어 보내세요." });
+              } catch {
+                setMsg({ error: "복사하지 못했습니다. 위 메시지를 길게 눌러 직접 복사해 주세요." });
+              }
             }}
           >
             메시지 복사
           </button>
         )}
-        <button
-          className="btn-outline"
-          disabled={pending || !canSend}
-          onClick={() =>
-            start(async () => {
-              if (!confirm("거래처와 솔라피 내역을 확인하셨나요? 중복 발주가 될 수 있습니다.")) return;
-              const r = await resendOrder(orderId, previous);
-              setMsg("error" in r ? { error: r.error } : { info: "솔라피에 발송을 요청했습니다." });
-              router.refresh();
-            })
-          }
-        >
-          카톡 발송 요청
-        </button>
-        <button
-          className="btn-danger ml-auto"
-          disabled={pending}
-          onClick={() => {
-            if (confirm("발주를 취소할까요? 거래처에는 자동으로 알리지 않으니 직접 연락해 주세요."))
-              start(async () => setMsg(await cancelOrder(orderId)));
-          }}
-        >
-          발주 취소
-        </button>
+        {canCancel ? (
+          <button
+            className="btn-danger ml-auto"
+            disabled={pending}
+            onClick={() => {
+              if (confirm("발주를 취소할까요? 거래처에는 자동으로 알리지 않으니 직접 연락해 주세요."))
+                start(async () => setMsg(await cancelOrder(orderId)));
+            }}
+          >
+            발주 취소
+          </button>
+        ) : (
+          <p className="text-sm text-brand-500">입고를 시작한 발주는 다시 보내거나 취소할 수 없습니다.</p>
+        )}
       </div>
-    </section>
-  );
-}
-
-export function ReceiveForm({ orderId, lines }: { orderId: string; lines: OrderLine[] }) {
-  const router = useRouter();
-  const [rows, setRows] = useState(() =>
-    Object.fromEntries(lines.map((l) => [l.id, { quantity: String(l.quantity), expiry_date: "", lot_no: "" }])),
-  );
-  const [pending, start] = useTransition();
-  const [msg, setMsg] = useState<{ error?: string; info?: string }>({});
-
-  const set = (id: string, patch: Partial<(typeof rows)[string]>) => setRows({ ...rows, [id]: { ...rows[id], ...patch } });
-
-  return (
-    <section className="card space-y-3">
-      <div>
-        <h2 className="card-title mb-0">입고 처리</h2>
-        <p className="text-sm text-brand-500">물건을 받으면 실제 받은 수량과 유효기간을 입력하세요. 재고에 바로 반영됩니다.</p>
-      </div>
-      <div className="space-y-2">
-        {lines.map((l) => (
-          <div key={l.id} className="grid grid-cols-2 gap-2 border-b border-brand-100 pb-2 sm:grid-cols-[2fr_1fr_1.3fr_1fr]">
-            <div className="col-span-2 text-sm sm:col-span-1 sm:self-center">
-              {l.items.name} <span className="text-brand-500">{l.items.spec}</span>
-              <div className="text-xs text-brand-500">
-                발주 {l.quantity}
-                {l.items.unit}
-              </div>
-            </div>
-            <input
-              type="number"
-              min={0}
-              inputMode="numeric"
-              className="input text-right"
-              value={rows[l.id].quantity}
-              onChange={(e) => set(l.id, { quantity: e.target.value })}
-              aria-label="입고 수량"
-            />
-            <input
-              type="date"
-              className="input"
-              value={rows[l.id].expiry_date}
-              onChange={(e) => set(l.id, { expiry_date: e.target.value })}
-              aria-label="유효기간"
-            />
-            <input
-              className="input"
-              placeholder="LOT (선택)"
-              value={rows[l.id].lot_no}
-              onChange={(e) => set(l.id, { lot_no: e.target.value })}
-            />
-          </div>
-        ))}
-      </div>
-      <Msg {...msg} />
-      <button
-        className="btn"
-        disabled={pending}
-        onClick={() => {
-          if (lines.some(l => rows[l.id].quantity === "")) return setMsg({ error: "모든 입고 수량을 입력하세요." });
-          if (lines.some(l => Number(rows[l.id].quantity) !== l.quantity) && !confirm("발주와 입고 수량이 다릅니다. 미입고분도 종료됩니다. 계속할까요?")) return;
-          const missing = lines.some((l) => Number(rows[l.id].quantity) > 0 && !rows[l.id].expiry_date);
-          if (missing && !confirm("유효기간이 비어 있는 품목이 있습니다. 그대로 입고할까요?")) return;
-          start(async () => {
-            const r = await receiveOrder(
-              orderId,
-              lines.map((l) => ({
-                line_id: l.id,
-                quantity: Number(rows[l.id].quantity || 0),
-                expiry_date: rows[l.id].expiry_date || null,
-                lot_no: rows[l.id].lot_no.trim() || null,
-              })),
-            );
-            if ("error" in r) setMsg({ error: r.error });
-            router.refresh();
-          });
-        }}
-      >
-        입고 완료
-      </button>
     </section>
   );
 }

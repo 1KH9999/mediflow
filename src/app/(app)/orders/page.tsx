@@ -23,7 +23,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="page-title">발주</h1>
-          <p className="page-desc">승인 후 발송 기록에서 알림톡 접수 여부를 확인하세요.</p>
+          <p className="page-desc">승인 후 발주를 열어 채널별 발송 상태와 거래처 확인 여부를 살펴보세요.</p>
         </div>
         {generation === "failed" && <p role="alert">발주안 생성 실패. 다시 시도하세요.</p>}
         <form action={generateDrafts}>

@@ -7,6 +7,7 @@ const LINKS = [
   { href: "/", label: "대시보드" },
   { href: "/count", label: "재고 실사" },
   { href: "/orders", label: "발주" },
+  { href: "/receive", label: "입고" },
   { href: "/items", label: "품목" },
   { href: "/suppliers", label: "거래처" },
   { href: "/settings", label: "설정" },

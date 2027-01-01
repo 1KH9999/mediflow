@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { fmtDateTime, formatPhone } from "@/lib/format";
@@ -10,22 +11,27 @@ type PublicOrder = {
   status: string;
   clinic_name: string;
   clinic_phone: string | null;
-  supplier_company: string;
-  rep_name: string | null;
   sent_at: string | null;
   confirmed_at: string | null;
   note: string | null;
-  lines: { name: string; spec: string | null; unit: string; manufacturer: string | null; quantity: number }[];
+  lines: { name: string; spec: string | null; unit: string; quantity: number }[];
 };
 
-export const metadata = { title: "발주 요청", robots: { index: false } };
+// 링크 미리보기에는 병원명이나 품목이 나오지 않는다. referrer 는 주소의 토큰이 밖으로 나가지 않게 한다.
+export const metadata: Metadata = {
+  title: "발주 요청",
+  robots: { index: false, follow: false },
+  referrer: "same-origin",
+};
 
-// 거래처(영업사원)가 카톡 링크로 여는 공개 페이지. 로그인 불필요.
+// 거래처가 카톡·이메일 링크로 여는 공개 페이지. 로그인 불필요.
+// 열람만으로는 아무것도 바뀌지 않으며, 확인은 버튼을 눌렀을 때만 기록된다.
 export default async function SupplierOrderPage({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(token)) notFound();
   const supabase = await createClient();
-  const { data } = await supabase.rpc("get_order_by_token", { p_token: token });
+  const { data, error } = await supabase.rpc("get_order_by_token", { p_token: token });
+  if (error) return <main className="card mx-auto mt-10 max-w-lg" role="alert">발주서를 불러오지 못했습니다. 잠시 후 다시 열어 주세요.</main>;
   const order = data as PublicOrder | null;
   if (!order) return <main className="card mx-auto mt-10 max-w-lg">만료되었거나 사용할 수 없는 발주 링크입니다. 발주처에 문의하세요.</main>;
 
@@ -39,8 +45,7 @@ export default async function SupplierOrderPage({ params }: { params: Promise<{ 
           <p className="mt-6 text-sm text-brand-200">발주 요청이 도착했습니다</p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight">{order.clinic_name}</h1>
           <p className="mt-1 text-sm text-brand-200">
-            {order.supplier_company}
-            {order.rep_name && ` ${order.rep_name}`} 님께 · {fmtDateTime(order.sent_at)}
+            요청 {fmtDateTime(order.sent_at)}
           </p>
         </div>
       </header>
@@ -58,7 +63,6 @@ export default async function SupplierOrderPage({ params }: { params: Promise<{ 
                   <div className="font-medium">
                     {l.name} <span className="font-normal text-brand-500">{l.spec}</span>
                   </div>
-                  {l.manufacturer && <div className="text-xs text-brand-500">{l.manufacturer}</div>}
                 </div>
                 <div className="shrink-0 rounded-lg bg-brand-50 px-3 py-1 text-lg font-bold text-brand-800">
                   {l.quantity}

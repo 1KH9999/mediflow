@@ -2,7 +2,7 @@ import { getContext } from "@/lib/context";
 import { todayKST } from "@/lib/format";
 import { ItemForm, type Item } from "./item-form";
 import { ItemList } from "./item-list";
-import { ImportForm } from "./import-form";
+import { ImportWizard } from "./import-wizard";
 
 export default async function ItemsPage() {
   const { supabase, clinic } = await getContext();
@@ -24,8 +24,8 @@ export default async function ItemsPage() {
         <p className="page-desc">병원에서 사용하는 의료기기와 안전재고·발주 기준을 관리합니다.</p>
       </div>
       <section className="card">
-        <h2 className="card-title">엑셀로 한 번에 등록</h2>
-        <ImportForm />
+        <h2 className="card-title">엑셀로 재고 등록</h2>
+        <ImportWizard today={todayKST()} />
       </section>
       <section className="card">
         <h2 className="card-title">품목 추가</h2>

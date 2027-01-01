@@ -8,6 +8,8 @@ export type OrderLine = {
   id: string;
   quantity: number;
   received_quantity: number | null;
+  received_expiry: string | null;
+  received_lot: string | null;
   items: { id: string; name: string; spec: string | null; unit: string; safety_stock: number };
 };
 
@@ -97,7 +99,7 @@ export function DraftEditor({
             })
           }
         >
-          승인하고 거래처에 발송
+          {kakaoReady ? "승인하고 거래처에 발송" : "승인하고 메시지 만들기"}
         </button>
         <button
           className="btn-outline"
@@ -116,7 +118,7 @@ export function DraftEditor({
           className="btn-danger ml-auto"
           disabled={pending}
           onClick={() => {
-            if (confirm("이 발주안을 취소할까요?")) start(() => cancelOrder(orderId));
+            if (confirm("이 발주안을 취소할까요?")) start(async () => setMsg(await cancelOrder(orderId)));
           }}
         >
           발주안 취소
@@ -126,14 +128,14 @@ export function DraftEditor({
   );
 }
 
-export function SentActions({ orderId, body }: { orderId: string; body?: string }) {
+export function SentActions({ orderId, body, previous, canSend }: { orderId: string; body?: string; previous: string | null; canSend: boolean }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [msg, setMsg] = useState<{ error?: string; info?: string }>({});
 
   return (
     <section className="card space-y-3">
-      <h2 className="card-title mb-0">보낸 메시지</h2>
+      <h2 className="card-title mb-0">발주 메시지</h2>
       {body && <pre className="whitespace-pre-wrap rounded-md bg-brand-50 p-3 text-sm">{body}</pre>}
       <Msg {...msg} />
       <div className="flex flex-wrap gap-2">
@@ -150,23 +152,24 @@ export function SentActions({ orderId, body }: { orderId: string; body?: string 
         )}
         <button
           className="btn-outline"
-          disabled={pending}
+          disabled={pending || !canSend}
           onClick={() =>
             start(async () => {
-              const r = await resendOrder(orderId);
-              setMsg("error" in r ? { error: r.error } : { info: "다시 발송했습니다." });
+              if (!confirm("거래처와 솔라피 내역을 확인하셨나요? 중복 발주가 될 수 있습니다.")) return;
+              const r = await resendOrder(orderId, previous);
+              setMsg("error" in r ? { error: r.error } : { info: "솔라피에 발송을 요청했습니다." });
               router.refresh();
             })
           }
         >
-          카톡 다시 보내기
+          카톡 발송 요청
         </button>
         <button
           className="btn-danger ml-auto"
           disabled={pending}
           onClick={() => {
             if (confirm("발주를 취소할까요? 거래처에는 자동으로 알리지 않으니 직접 연락해 주세요."))
-              start(() => cancelOrder(orderId));
+              start(async () => setMsg(await cancelOrder(orderId)));
           }}
         >
           발주 취소
@@ -232,6 +235,8 @@ export function ReceiveForm({ orderId, lines }: { orderId: string; lines: OrderL
         className="btn"
         disabled={pending}
         onClick={() => {
+          if (lines.some(l => rows[l.id].quantity === "")) return setMsg({ error: "모든 입고 수량을 입력하세요." });
+          if (lines.some(l => Number(rows[l.id].quantity) !== l.quantity) && !confirm("발주와 입고 수량이 다릅니다. 미입고분도 종료됩니다. 계속할까요?")) return;
           const missing = lines.some((l) => Number(rows[l.id].quantity) > 0 && !rows[l.id].expiry_date);
           if (missing && !confirm("유효기간이 비어 있는 품목이 있습니다. 그대로 입고할까요?")) return;
           start(async () => {

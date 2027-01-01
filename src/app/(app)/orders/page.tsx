@@ -3,8 +3,8 @@ import { getContext } from "@/lib/context";
 import { ORDER_STATUS, fmtDate } from "@/lib/format";
 import { generateDrafts } from "./actions";
 
-export default async function OrdersPage({ searchParams }: { searchParams: Promise<{ all?: string }> }) {
-  const { all } = await searchParams;
+export default async function OrdersPage({ searchParams }: { searchParams: Promise<{ all?: string; generation?: string }> }) {
+  const { all, generation } = await searchParams;
   const { supabase, clinic } = await getContext();
   let query = supabase
     .from("orders")
@@ -23,8 +23,9 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="page-title">발주</h1>
-          <p className="page-desc">승인 대기 발주안을 확인하고 승인하면 거래처로 카톡이 발송됩니다.</p>
+          <p className="page-desc">승인 후 발송 기록에서 알림톡 접수 여부를 확인하세요.</p>
         </div>
+        {generation === "failed" && <p role="alert">발주안 생성 실패. 다시 시도하세요.</p>}
         <form action={generateDrafts}>
           <button className="btn-outline">재고 기준으로 발주안 다시 만들기</button>
         </form>
@@ -65,7 +66,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Promi
                     </div>
                     <div className="text-xs text-brand-500">
                       품목 {(o.order_lines as unknown[]).length}개 · 생성 {fmtDate(o.created_at)}
-                      {o.sent_at && ` · 발송 ${fmtDate(o.sent_at)}`}
+                      {o.sent_at && ` · 승인 ${fmtDate(o.sent_at)}`}
                       {o.received_at && ` · 입고 ${fmtDate(o.received_at)}`}
                     </div>
                   </div>

@@ -18,7 +18,7 @@ type PublicOrder = {
   lines: { name: string; spec: string | null; unit: string; manufacturer: string | null; quantity: number }[];
 };
 
-export const metadata = { title: "주문 요청", robots: { index: false } };
+export const metadata = { title: "발주 요청", robots: { index: false } };
 
 // 거래처(영업사원)가 카톡 링크로 여는 공개 페이지. 로그인 불필요.
 export default async function SupplierOrderPage({ params }: { params: Promise<{ token: string }> }) {
@@ -27,7 +27,7 @@ export default async function SupplierOrderPage({ params }: { params: Promise<{ 
   const supabase = await createClient();
   const { data } = await supabase.rpc("get_order_by_token", { p_token: token });
   const order = data as PublicOrder | null;
-  if (!order) notFound();
+  if (!order) return <main className="card mx-auto mt-10 max-w-lg">만료되었거나 사용할 수 없는 발주 링크입니다. 발주처에 문의하세요.</main>;
 
   const phone = formatPhone(order.clinic_phone);
 
@@ -36,7 +36,7 @@ export default async function SupplierOrderPage({ params }: { params: Promise<{ 
       <header className="bg-brand-900 px-4 pt-5 pb-16 text-white">
         <div className="mx-auto max-w-lg">
           <Logo tone="light" size={26} />
-          <p className="mt-6 text-sm text-brand-200">주문 요청이 도착했습니다</p>
+          <p className="mt-6 text-sm text-brand-200">발주 요청이 도착했습니다</p>
           <h1 className="mt-1 text-2xl font-bold tracking-tight">{order.clinic_name}</h1>
           <p className="mt-1 text-sm text-brand-200">
             {order.supplier_company}

@@ -73,7 +73,7 @@ drafted = ok(
   "count2",
 );
 assert.equal(drafted, 1);
-const drafts = ok(await sb.from("orders").select("id, status, confirm_token, order_lines(item_id, quantity)").eq("clinic_id", clinicId), "orders");
+const drafts = ok(await sb.from("orders").select("id, status, confirm_token, order_lines(id, item_id, quantity)").eq("clinic_id", clinicId), "orders");
 assert.equal(drafts.length, 1, "같은 거래처 발주안은 하나로 합쳐져야 함");
 assert.equal(drafts[0].order_lines.length, 2);
 console.log("✓ 두 번째 실사 → 같은 거래처 발주안에 합쳐짐, 중복 없음");
@@ -92,7 +92,18 @@ const anon = mk();
 assert.equal(ok(await anon.rpc("get_order_by_token", { p_token: order.confirm_token }), "tok0"), null);
 
 // 승인 → sent
-ok(await sb.from("orders").update({ status: "sent", sent_at: new Date().toISOString() }).eq("id", order.id), "approve");
+const approval = { p_order: order.id, p_note: "", p_lines: order.order_lines, p_approve: true };
+assert.ok((await sb.from("orders").update({ status: "sent" }).eq("id", order.id)).error);
+assert.ok((await other.sb.rpc("save_order_draft", approval)).error);
+assert.ok((await sb.rpc("save_order_draft", { ...approval, p_lines: [] })).error);
+ok(await sb.rpc("save_order_draft", approval), "approve");
+assert.ok((await sb.rpc("save_order_draft", approval)).error);
+const request = { p_order: order.id, p_previous: null, p_phone: sup.phone, p_body: "test" };
+const attempts = await Promise.all([sb.rpc("claim_order_message", request), sb.rpc("claim_order_message", request)]);
+assert.equal(attempts.filter(a => !a.error).length, 1, JSON.stringify(attempts));
+const attempt = attempts.find(a => !a.error).data;
+ok(await sb.rpc("finish_order_message", { p_attempt: attempt, p_status: "skipped", p_error: "no test delivery" }), "finish");
+assert.ok((await sb.rpc("claim_order_message", { ...request, p_previous: attempt })).error);
 const pub = ok(await anon.rpc("get_order_by_token", { p_token: order.confirm_token }), "tok1");
 assert.equal(pub.clinic_name, "테스트피부과");
 assert.equal(pub.lines.length, 2);
@@ -105,6 +116,9 @@ assert.equal(ok(await anon.from("orders").select("id"), "anon").length, 0);
 
 // 입고
 const lines = ok(await sb.from("order_lines").select("id, item_id, quantity").eq("order_id", order.id), "lines");
+const duplicate = { line_id: lines[0].id, quantity: 1 };
+assert.ok((await sb.rpc("receive_order", { p_order: order.id, p_lines: [duplicate, duplicate] })).error);
+assert.ok((await sb.rpc("receive_order", { p_order: order.id, p_lines: [] })).error);
 ok(
   await sb.rpc("receive_order", {
     p_order: order.id,
@@ -116,6 +130,7 @@ stock = ok(await sb.from("item_stock").select("name, on_hand, on_order").eq("cli
 assert.equal(stock.find((s) => s.name === "필러A").on_hand, 28);
 assert.equal(stock.find((s) => s.name === "필러A").on_order, 0);
 assert.equal(stock.find((s) => s.name === "리쥬란 힐러").on_hand, 12);
+assert.equal(ok(await anon.rpc("get_order_by_token", { p_token: order.confirm_token }), "closed"), null);
 const again = await sb.rpc("receive_order", { p_order: order.id, p_lines: [] });
 assert.ok(again.error, "이미 입고된 발주는 다시 입고 불가");
 console.log("✓ 입고 → 유효기간 로트로 재고 증가, 발주 완료");

@@ -3,8 +3,8 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { saveCount, type CountLine } from "@/app/(app)/count/actions";
-import type { ShelfItem } from "./stock-shelf";
 
+export type ShelfItem = { id: string; name: string; spec: string | null; unit: string };
 export type StockLot = { id: string; item_id: string; quantity: number; expiry_date: string | null; lot_no: string | null };
 
 export function StockAdjust({ item, lots }: { item: ShelfItem; lots: StockLot[] }) {
@@ -57,7 +57,7 @@ function AdjustForm({ item, lots, onClose, onSaved }: { item: ShelfItem; lots: S
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={(e) => { if (e.target === e.currentTarget && !pending) onClose(); }} onKeyDown={(e) => { if (e.key === "Escape" && !pending) onClose(); }}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 text-left whitespace-normal" onClick={(e) => { if (e.target === e.currentTarget && !pending) onClose(); }} onKeyDown={(e) => { if (e.key === "Escape" && !pending) onClose(); }}>
       <form onSubmit={submit} role="dialog" aria-modal="true" aria-labelledby={`adjust-${item.id}`} className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
         <h2 id={`adjust-${item.id}`} className="text-lg font-semibold">{item.name} {item.spec} 재고 조절</h2>
         <p className="mt-2 text-sm text-brand-600">유효기간과 로트별 실제 수량을 입력하세요. 다 쓴 재고는 0으로 입력합니다.</p>

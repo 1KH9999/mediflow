@@ -18,6 +18,18 @@ export async function generateDrafts() {
   revalidatePath("/", "layout");
 }
 
+/** 고른 품목을 거래처별 발주안에 담고 검토 화면으로 보낸다. 승인과 발송은 하지 않는다. */
+export async function createDrafts(lines: { item_id: string; quantity: number }[]): Promise<{ error: string }> {
+  const { supabase, clinic } = await getContext();
+  if (!Array.isArray(lines) || !lines.every((l) => Number.isInteger(l.quantity) && l.quantity > 0))
+    return { error: "발주 수량은 1 이상의 정수로 입력해 주세요." };
+  const { data, error } = await supabase.rpc("create_order_drafts", { p_clinic: clinic.id, p_lines: lines });
+  if (error) return { error: error.message };
+  revalidatePath("/", "layout");
+  const ids = data as string[];
+  redirect(ids.length === 1 ? `/orders/${ids[0]}` : "/orders");
+}
+
 type LineInput = { id: string; quantity: number };
 
 async function persistDraft(orderId: string, lines: LineInput[], note: string, approve: boolean) {

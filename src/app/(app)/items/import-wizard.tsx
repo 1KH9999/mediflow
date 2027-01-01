@@ -140,8 +140,11 @@ export function ImportWizard({ today }: { today: string }) {
           setStale(!!r.stale);
           return;
         }
-        setResult(r.result);
-        setStep("done");
+        // await 뒤의 상태 변경은 바로 그려진다. 전환으로 묶어야 아래 품목 목록이 갱신될 때 함께 완료로 바뀐다.
+        start(() => {
+          setResult(r.result);
+          setStep("done");
+        });
       } catch {
         // 요청 번호를 그대로 두므로 다시 눌러도 두 번 반영되지 않는다.
         setError("응답을 받지 못했습니다. '등록하기'를 다시 누르면 결과를 확인합니다. 두 번 등록되지 않습니다.");

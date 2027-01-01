@@ -48,7 +48,7 @@ export function ItemList({ items, suppliers, today, limit }: { items: Item[]; su
       {filtered.length === 0 ? (
         <p className="text-sm text-brand-500">조건에 맞는 품목이 없습니다.</p>
       ) : (
-        <div className="-mx-5 overflow-x-auto px-5">
+        <div className="-mx-5 overflow-x-auto overflow-y-hidden px-5">
           <table className="w-full md:min-w-[760px] max-md:block max-md:[&_tbody]:block max-md:[&_tr]:grid max-md:[&_tr]:grid-cols-2 max-md:[&_tr]:border-b max-md:[&_tr]:border-brand-200 max-md:[&_td]:min-w-0 max-md:[&_td]:break-all max-md:[&_td]:border-0 max-md:[&_td]:px-0 max-md:[&_td]:py-2">
             <thead className="max-md:hidden">
               <tr>

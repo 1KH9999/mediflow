@@ -49,7 +49,7 @@ export function DraftEditor({
 
   return (
     <section className="card space-y-4">
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto overflow-y-hidden">
         <table className="w-full">
           <thead>
             <tr>

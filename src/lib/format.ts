@@ -1,6 +1,6 @@
 export const ORDER_STATUS: Record<string, { label: string; className: string }> = {
   draft: { label: "승인 대기", className: "badge bg-low-50 text-low-800" },
-  sent: { label: "발송됨", className: "badge bg-brand-100 text-brand-700" },
+  sent: { label: "승인 완료", className: "badge bg-brand-100 text-brand-700" },
   confirmed: { label: "거래처 확인", className: "badge bg-measure-50 text-measure-700" },
   received: { label: "입고 완료", className: "badge bg-brand-50 text-brand-600" },
   cancelled: { label: "취소", className: "badge bg-brand-50 text-brand-500" },

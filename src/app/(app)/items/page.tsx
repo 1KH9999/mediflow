@@ -1,11 +1,12 @@
 import { getContext } from "@/lib/context";
+import { todayKST } from "@/lib/format";
 import { ItemForm, type Item } from "./item-form";
 import { ItemList } from "./item-list";
 import { ImportForm } from "./import-form";
 
 export default async function ItemsPage() {
   const { supabase, clinic } = await getContext();
-  const [{ data: items }, { data: suppliers }] = await Promise.all([
+  const [{ data: items, error: itemError }, { data: suppliers, error: supplierError }] = await Promise.all([
     supabase.from("item_stock").select("*").eq("clinic_id", clinic.id).order("name"),
     supabase
       .from("suppliers")
@@ -15,6 +16,7 @@ export default async function ItemsPage() {
       .order("company"),
   ]);
 
+  if (itemError || supplierError) return <p role="alert" className="card">품목·거래처를 불러오지 못했습니다. 새로고침해 주세요.</p>;
   return (
     <div className="space-y-6">
       <div>
@@ -30,7 +32,7 @@ export default async function ItemsPage() {
         <ItemForm suppliers={suppliers ?? []} />
       </section>
       <section className="card">
-        <ItemList items={(items ?? []) as Item[]} suppliers={suppliers ?? []} />
+        <ItemList items={(items ?? []) as Item[]} suppliers={suppliers ?? []} today={todayKST()} limit={todayKST(clinic.expiry_alert_days)} />
       </section>
     </div>
   );

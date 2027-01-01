@@ -53,7 +53,7 @@ export async function importItems(_: FormState, formData: FormData): Promise<For
   const { supabase, clinic } = await getContext();
   const file = formData.get("file");
   if (!(file instanceof File) || file.size === 0) return { error: "엑셀 파일을 선택해 주세요." };
-  if (file.size > 5 * 1024 * 1024) return { error: "파일이 너무 큽니다 (최대 5MB)." };
+  if (file.size > 900 * 1024) return { error: "파일이 너무 큽니다 (최대 900KB)." };
 
   let parsed;
   try {
@@ -61,15 +61,27 @@ export async function importItems(_: FormState, formData: FormData): Promise<For
   } catch {
     return { error: "엑셀 파일을 읽을 수 없습니다. .xlsx 형식인지 확인해 주세요." };
   }
-  if (parsed.errors.length) return { error: parsed.errors.slice(0, 5).join("\n") };
+  if (parsed.errors.length) return { error: `오류 ${parsed.errors.length}건으로 등록하지 않았습니다.\n${parsed.errors.slice(0, 5).join("\n")}` };
   if (!parsed.rows.length) return { error: "등록할 품목이 없습니다." };
 
   // 거래처: 휴대폰 번호 기준으로 찾거나 생성
-  const { data: suppliers } = await supabase.from("suppliers").select("id, phone").eq("clinic_id", clinic.id);
+  const { data: suppliers, error: supplierError } = await supabase.from("suppliers").select("id, phone, active").eq("clinic_id", clinic.id);
+  const { data: existing, error: itemError } = await supabase.from("items").select("id, name, spec").eq("clinic_id", clinic.id);
+  if (supplierError || itemError) return { error: "거래처·품목 조회에 실패해 등록하지 않았습니다." };
   const supplierByPhone = new Map((suppliers ?? []).map((s) => [s.phone, s.id]));
+  const disabled = new Set(suppliers.filter(s => !s.active).map(s => s.phone));
+  const companies = new Map<string, string>();
+  for (const r of parsed.rows) {
+    if (!r.supplier_phone) continue;
+    if (disabled.has(r.supplier_phone)) return { error: `${r.row}행: 사용 중지된 거래처입니다.` };
+    if (supplierByPhone.has(r.supplier_phone)) continue;
+    if (!r.supplier_company) return { error: `${r.row}행: 새 거래처는 거래처명이 필요합니다.` };
+    const company = companies.get(r.supplier_phone);
+    if (company && company !== r.supplier_company) return { error: `${r.row}행: 같은 번호로 서로 다른 거래처가 입력되었습니다.` };
+    companies.set(r.supplier_phone, r.supplier_company);
+  }
   for (const r of parsed.rows) {
     if (!r.supplier_phone || supplierByPhone.has(r.supplier_phone)) continue;
-    if (!r.supplier_company) return { error: `${r.row}행: 새 거래처는 거래처명이 필요합니다.` };
     const { data, error } = await supabase
       .from("suppliers")
       .insert({ clinic_id: clinic.id, company: r.supplier_company, rep_name: r.supplier_rep || null, phone: r.supplier_phone })
@@ -80,10 +92,10 @@ export async function importItems(_: FormState, formData: FormData): Promise<For
   }
 
   // 품목: 이름+규격 기준으로 갱신 또는 생성
-  const { data: existing } = await supabase.from("items").select("id, name, spec").eq("clinic_id", clinic.id);
   const key = (name: string, spec: string | null) => `${name}\u0000${spec ?? ""}`;
   const itemByKey = new Map((existing ?? []).map((i) => [key(i.name, i.spec), i.id]));
   const newItemIds = new Set<string>();
+  const updatedIds = new Set<string>();
   let created = 0;
   let updated = 0;
   const stockLines: { item_id: string; quantity: number; expiry_date: string | null }[] = [];
@@ -104,10 +116,11 @@ export async function importItems(_: FormState, formData: FormData): Promise<For
     };
     let id = itemByKey.get(k);
     if (id) {
-      if (!newItemIds.has(id)) {
+      if (!newItemIds.has(id) && !updatedIds.has(id)) {
         const { error } = await supabase.from("items").update(row).eq("id", id);
         if (error) return { error: `${r.row}행: ${error.message}` };
         updated++;
+        updatedIds.add(id);
       }
     } else {
       const { data, error } = await supabase.from("items").insert(row).select("id").single();
@@ -128,7 +141,10 @@ export async function importItems(_: FormState, formData: FormData): Promise<For
       p_lines: stockLines,
       p_note: "엑셀 초기 재고",
     });
-    if (error) return { error: `초기 재고 반영 실패: ${error.message}` };
+    if (error) {
+      revalidatePath("/", "layout");
+      return { error: `품목 정보는 저장됐지만 초기 재고 반영에 실패했습니다. 재고 실사에서 수량을 입력하세요. ${error.message}` };
+    }
   }
 
   revalidatePath("/", "layout");

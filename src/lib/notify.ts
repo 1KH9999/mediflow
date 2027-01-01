@@ -10,10 +10,10 @@ import { BRAND } from "@/lib/brand";
  *  SOLAPI_API_KEY, SOLAPI_API_SECRET  – 솔라피 콘솔에서 발급
  *  SOLAPI_SENDER                      – 등록된 발신번호 (알림톡 실패 시 문자 대체발송용)
  *  SOLAPI_PFID                        – 카카오 채널 발신프로필 ID
- *  SOLAPI_TEMPLATE_ORDER              – 승인된 '주문 요청' 템플릿 ID
+ *  SOLAPI_TEMPLATE_ORDER              – 승인된 '발주 요청' 템플릿 ID
  */
 
-export type SendResult = { status: "sent" | "failed" | "skipped"; error?: string };
+export type SendResult = { status: "sent" | "failed" | "skipped" | "pending"; error?: string };
 
 export function isKakaoConfigured() {
   return Boolean(
@@ -40,9 +40,11 @@ export async function sendAlimtalk(opts: {
   variables: Record<string, string>;
 }): Promise<SendResult> {
   if (!isKakaoConfigured()) return { status: "skipped", error: "알림톡 설정 전 (미발송)" };
+  const unknown: SendResult = { status: "pending", error: "접수 여부가 불분명합니다. 솔라피 발송 내역을 확인하세요." };
   try {
     const res = await fetch("https://api.solapi.com/messages/v4/send-many/detail", {
       method: "POST",
+      signal: AbortSignal.timeout(10000),
       headers: { "Content-Type": "application/json", Authorization: authHeader() },
       body: JSON.stringify({
         messages: [
@@ -59,16 +61,18 @@ export async function sendAlimtalk(opts: {
       }),
     });
     const json = await res.json().catch(() => ({}));
+    if (res.status >= 500 || res.status === 408) return unknown;
     if (!res.ok) return { status: "failed", error: json?.errorMessage ?? `HTTP ${res.status}` };
     const failed = json?.failedMessageList?.[0];
     if (failed) return { status: "failed", error: failed.statusMessage ?? "발송 실패" };
+    if (!json?.groupInfo?.groupId) return unknown;
     return { status: "sent" };
-  } catch (e) {
-    return { status: "failed", error: e instanceof Error ? e.message : String(e) };
+  } catch {
+    return unknown;
   }
 }
 
-/** 주문 요청 메시지 (알림톡 템플릿과 문구를 맞춰야 함) */
+/** 발주 요청 메시지 (알림톡 템플릿과 문구를 맞춰야 함) */
 export function orderRequestMessage(v: {
   clinicName: string;
   clinicPhone: string;
@@ -83,14 +87,14 @@ export function orderRequestMessage(v: {
     "#{확인링크}": v.link,
   };
   const body = [
-    `[${BRAND.name}] 주문 요청`,
+    `[${BRAND.name}] 발주 요청`,
     ``,
-    `${v.clinicName}에서 아래 품목의 주문을 요청했습니다.`,
+    `${v.clinicName}에서 아래 품목의 발주를 요청했습니다.`,
     ``,
     v.itemsText,
     ``,
     `병원 연락처: ${phone}`,
-    `주문 확인: ${v.link}`,
+    `발주 확인: ${v.link}`,
   ].join("\n");
   return { variables, body };
 }

@@ -18,7 +18,8 @@ export default async function Dashboard() {
       .order("name"),
     supabase
       .from("stock_lots")
-      .select("id, quantity, expiry_date, lot_no, items(name, spec, unit)")
+      .select("id, quantity, expiry_date, lot_no, items!inner(name, spec, unit)")
+      .eq("items.active", true)
       .eq("clinic_id", clinic.id)
       .gt("quantity", 0)
       .not("expiry_date", "is", null)
@@ -47,7 +48,7 @@ export default async function Dashboard() {
 
   const noSupplier = (items ?? []).filter((i) => !i.supplier_id);
   const drafts = (orders ?? []).filter((o) => o.status === "draft");
-  const daysSinceCount = lastCount ? -daysUntil(lastCount.counted_at.slice(0, 10)) : null;
+  const daysSinceCount = lastCount ? -daysUntil(new Date(lastCount.counted_at).toLocaleDateString("en-CA", { timeZone: "Asia/Seoul" })) : null;
   const supplierOf = (o: NonNullable<typeof orders>[number]) =>
     o.suppliers as unknown as { company: string; rep_name: string | null } | null;
 
@@ -84,7 +85,7 @@ export default async function Dashboard() {
           <div className="min-w-0 flex-[1_1_360px]">
             <h2 className="text-lg font-semibold">승인을 기다리는 발주 {drafts.length}건</h2>
             <p className="mt-1 text-sm leading-relaxed text-brand-200">
-              {draftSummary} 승인하면 알림톡으로 바로 전달됩니다.
+              {draftSummary} 승인 전에 수량과 발송 설정을 확인하세요.
             </p>
           </div>
           <Link
@@ -107,7 +108,7 @@ export default async function Dashboard() {
 
       <div className="flex flex-wrap gap-8">
         <section id="expiry" className="min-w-0 flex-[1_1_420px] scroll-mt-32">
-          <h2 className="mb-3 text-lg font-semibold">유효기간이 다가오는 재고</h2>
+          <h2 className="mb-3 text-lg font-semibold">만료 및 {clinic.expiry_alert_days}일 이내 만료 예정 재고</h2>
           {!lots?.length ? (
             <Empty>앞으로 {clinic.expiry_alert_days}일 안에 유효기간이 끝나는 재고가 없습니다.</Empty>
           ) : (

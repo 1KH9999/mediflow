@@ -36,7 +36,7 @@ export function StockShelf({ items, lots }: { items: ShelfItem[]; lots: StockLot
       <h2 id="shelf-title" className="sr-only">
         품목별 재고 수위
       </h2>
-      <div className="overflow-x-auto pb-2">
+      <div className="overflow-x-auto overflow-y-hidden pb-2">
         <ul className="flex w-max gap-14 px-[30px]">
           {sorted.map((i) => {
             const max = i.safety_stock > 0 ? i.safety_stock * 2 : Math.max(i.usable, 1);
